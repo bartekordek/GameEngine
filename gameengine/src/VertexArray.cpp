@@ -118,6 +118,25 @@ VertexBuffer* VertexArray::addVertexBuffer( const VertexData& data )
     return createVBOs( data );
 }
 
+void VertexArray::ensureIndexBuffer( const CUL::DataWrapper& indices )
+{
+    if( indices.getIsEmpty() )
+    {
+        return;
+    }
+
+    RunOnRenderThread::getInstance().RunWaitForResult(
+        [this, &indices]()
+        {
+            bind();
+            if( m_indexBuffer == nullptr )
+            {
+                m_indexBuffer = std::make_unique<IndexBuffer>();
+            }
+            m_indexBuffer->loadData( indices );
+        } );
+}
+
 void VertexArray::updateVertexBuffer( const VertexData& data )
 {
     m_vertexData->Attributes = data.Attributes;
@@ -125,6 +144,8 @@ void VertexArray::updateVertexBuffer( const VertexData& data )
     m_vertexData->Indices = data.Indices;
     m_vertexData->primitiveType = data.primitiveType;
     m_vertexData->VAO = m_vaoId;
+
+    ensureIndexBuffer( data.Indices );
 
     if( m_vbos.empty() )
     {
@@ -177,6 +198,8 @@ void VertexArray::updateVertexData( std::size_t inIndex )
 
 VertexBuffer* VertexArray::createVBOs( const VertexData& data )
 {
+    ensureIndexBuffer( data.Indices );
+
     auto vbo = new VertexBuffer( data );
     m_vbos.emplace_back( vbo );
     return vbo;

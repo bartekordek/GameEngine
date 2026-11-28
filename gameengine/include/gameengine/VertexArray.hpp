@@ -83,6 +83,7 @@ private:
 
 
     void createVAO();
+    void ensureIndexBuffer( const CUL::DataWrapper& indices );
     VertexBuffer* createVBOs( const VertexData& data );
 
     CUL::CTaskAccumulator m_bufferTasks;

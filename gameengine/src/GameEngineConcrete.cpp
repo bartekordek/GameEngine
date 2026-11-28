@@ -6,7 +6,6 @@
 #include "gameengine/Primitives/Triangle.hpp"
 #include "gameengine/VertexArray.hpp"
 
-#include "Primitives/LineImpl.hpp"
 #include "LOGLWAdditionalDeps/ImportImgui.hpp"
 #include "gameengine/Sprite.hpp"
 #include "TextureConcrete.hpp"
@@ -558,40 +557,76 @@ void GameEngineConcrete::renderInfo()
             }
         }
 
+        {
+            bool isSpherical = getCamera().getCameraMode() == LOGLW::CameraMode::Spherical;
+            res = ImGui::Checkbox( "Camera spherical mode", &isSpherical );
+            if( res )
+            {
+                getCamera().setCameraMode( isSpherical ? LOGLW::CameraMode::Spherical
+                                                       : LOGLW::CameraMode::Free );
+            }
+        }
+
         constexpr float slidermaxVal = 255.f;
         {
-            static glm::vec3 eye = getCamera().getEye();
+            glm::vec3 centerCamera = getCamera().getCenter();
+            res = ImGui::SliderFloat3( "Center (x,y,z)", &centerCamera.x, -slidermaxVal, slidermaxVal );
+            if( res )
+            {
+                getCamera().setCenter( centerCamera );
+            }
+        }
+
+        if( getCamera().getCameraMode() == LOGLW::CameraMode::Spherical )
+        {
+            float radius = getCamera().getSphericalRadius();
+            res = ImGui::SliderFloat( "Spherical radius", &radius, 0.1f, slidermaxVal );
+            if( res )
+            {
+                getCamera().setSphericalRadius( radius );
+            }
+
+            float theta = getCamera().getSphericalTheta();
+            res = ImGui::SliderFloat( "Spherical theta (rad)", &theta, 0.f,
+                                      CUL::MATH::SphericalCoord<float>::TwoPi );
+            if( res )
+            {
+                getCamera().setSphericalTheta( theta );
+            }
+
+            float phi = getCamera().getSphericalPhi();
+            res = ImGui::SliderFloat( "Spherical phi (rad)", &phi, 0.f,
+                                      CUL::MATH::Constants<float>::Pi );
+            if( res )
+            {
+                getCamera().setSphericalPhi( phi );
+            }
+
+            const glm::vec3& eye = getCamera().getEye();
+            ImGui::Text( "Eye (from spherical): %f, %f, %f", eye.x, eye.y, eye.z );
+        }
+        else
+        {
+            glm::vec3 eye = getCamera().getEye();
             res = ImGui::SliderFloat( "Eye-X", &eye.x, -slidermaxVal, slidermaxVal );
             if( res )
             {
                 getCamera().setEyePos( eye );
             }
-        }
 
-        {
-            static glm::vec3 eye = getCamera().getEye();
+            eye = getCamera().getEye();
             res = ImGui::SliderFloat( "Eye-Y", &eye.y, -slidermaxVal, slidermaxVal );
             if( res )
             {
                 getCamera().setEyePos( eye );
             }
-        }
 
-        {
-            static glm::vec3 eye = getCamera().getEye();
+            eye = getCamera().getEye();
             res = ImGui::SliderFloat( "Eye-Z", &eye.z, -slidermaxVal, slidermaxVal );
             if( res )
             {
                 getCamera().setEyePos( eye );
             }
-        }
-
-        static glm::vec3 centerCamera = getCamera().getCenter();
-        res = ImGui::SliderFloat( "Center-Z", &centerCamera.z, -64.0f, 255.0f );
-        if( res )
-        {
-            getCamera().setCenter( centerCamera );
-            getCamera().toggleProjectionChanged( true );
         }
 
         ImGui::Text( "Left: %f", getCamera().getLeft() );

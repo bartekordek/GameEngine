@@ -67,7 +67,7 @@ private:
     void setSize( const glm::vec3& size );
 
     std::int32_t m_textureId{ 0 };
-    std::array<std::array<float, 8>, 4> m_vertexData;
+    std::array<std::array<float, 5>, 4> m_vertexData;
 
     std::array<UV, 4> m_uvList;
     glm::mat4 m_model;

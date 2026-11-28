@@ -76,10 +76,13 @@ void Cube::init()
     vboData.VAO = getVao()->getId();
     getVao()->addVertexBuffer( vboData );
 
+    ShaderData sd;
+    sd.ShaderName = "quad/regular";
+    sd.FragmentShader = "embedded_shaders/basic_color.frag";
+    sd.VertexShader = "embedded_shaders/basic_pos.vert";
+
+    setProgram( getEngine().createProgram( EExecuteType::Now, sd ) );
     getProgram()->setName( "%s/program", *getName() );
-    getProgram()->compileShader( EExecuteType::Now, "embedded_shaders/basic_color.frag" );
-    getProgram()->compileShader( EExecuteType::Now, "embedded_shaders/basic_pos.vert" );
-    getProgram()->link( EExecuteType::Now );
     constexpr float initialScale = 0.1f;
     getProgram()->validate();
     getTransform()->setScale( { initialScale, initialScale, initialScale } );
