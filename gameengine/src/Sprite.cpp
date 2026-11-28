@@ -234,7 +234,7 @@ void Sprite::createShaders()
     sd.FragmentShader = "embedded_shaders/camera.frag";
     sd.VertexShader = "embedded_shaders/camera.vert";
 
-    getProgram()->createFrom( EExecuteType::Now, sd );
+    setProgram( getEngine().createProgram( EExecuteType::Now, sd ) );
 }
 
 void Sprite::render()
