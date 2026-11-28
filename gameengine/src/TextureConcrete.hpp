@@ -4,7 +4,6 @@
 #include "gameengine/IUtilityUser.hpp"
 #include "gameengine/IRenderDevice.hpp"
 
-#include "CUL/GenericUtils/DumbPtr.hpp"
 #include "CUL/Math/Primitives/Quad.hpp"
 
 NAMESPACE_BEGIN( CUL )
@@ -41,7 +40,7 @@ private:
 
     TextureInfo m_texInfo;
     std::int32_t m_textureId = 0;
-    CUL::GUTILS::DumbPtr<CUL::Graphics::IImage> m_image;
+    std::unique_ptr<CUL::Graphics::IImage> m_image;
     CUL::Graphics::SSize2Di m_size;
     CUL::MATH::Primitives::Quad m_objectQuad;
     CUL::MATH::Primitives::Quad m_texQuad;

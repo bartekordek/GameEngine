@@ -10,7 +10,7 @@ TextureConcrete::TextureConcrete( IRenderDevice* utility,
                                   const CUL::FS::Path& path )
     : m_utility( utility ), m_il( imageLoader )
 {
-    m_image = m_il->loadImage( path );
+    m_image.reset( m_il->loadImage( path ));
     auto info = m_image->getImageInfo();
 
     m_texInfo.data = m_image->getData();
