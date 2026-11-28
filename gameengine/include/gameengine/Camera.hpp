@@ -3,6 +3,7 @@
 #include "gameengine/Import.hpp"
 
 #include "CUL/GenericUtils/SimpleDelegate.hpp"
+#include "CUL/Math/SphericalCoord.hpp"
 
 #include "CUL/IMPORT_GLM.hpp"
 #include "CUL/STL_IMPORTS/STD_atomic.hpp"
@@ -22,6 +23,12 @@ enum class ProjectionType : char
     UNSET = -1,
     ORTO = 0,
     PERSPECTIVE
+};
+
+enum class CameraMode : char
+{
+    Free = 0,      // Eye position set directly in Cartesian space.
+    Spherical      // Eye = center + spherical(radius, theta, phi).
 };
 
 #if _MSC_VER
@@ -46,6 +53,19 @@ public:
 
     void setProjectionType( const ProjectionType type );
     ProjectionType getProjectionType() const;
+
+    GAME_ENGINE_API void setCameraMode( CameraMode mode );
+    GAME_ENGINE_API CameraMode getCameraMode() const;
+
+    // Spherical orbit: look-at point is getCenter(); eye sits on a sphere around it.
+    GAME_ENGINE_API void setSpherical( float radius, float theta, float phi );
+    GAME_ENGINE_API void setSphericalRadius( float radius );
+    GAME_ENGINE_API void setSphericalTheta( float theta );
+    GAME_ENGINE_API void setSphericalPhi( float phi );
+    GAME_ENGINE_API float getSphericalRadius() const;
+    GAME_ENGINE_API float getSphericalTheta() const;
+    GAME_ENGINE_API float getSphericalPhi() const;
+    GAME_ENGINE_API const CUL::MATH::SphericalCoord<float>& getSpherical() const;
 
     GAME_ENGINE_API glm::mat4 getViewMatrix() const;
     GAME_ENGINE_API glm::mat4 getProjectionMatrix() const;
@@ -85,6 +105,11 @@ public:
 
 protected:
 private:
+    void syncEyeFromSpherical();
+    void syncSphericalFromEye();
+
+    CameraMode m_cameraMode = CameraMode::Free;
+    CUL::MATH::SphericalCoord<float> m_spherical;
     ProjectionType m_projectionType = ProjectionType::PERSPECTIVE;
     float m_aspectRatio = 16.f / 9.f;
     bool m_depthTest = true;
