@@ -2429,12 +2429,13 @@ ShaderUnit* DeviceOpenGL::createShaderUnitForce( const CUL::FS::Path& inShaderPa
     CUL::Assert::simple( RunOnRenderThread::getInstance().getIsRenderThread() == true,
                          "NOT IN THE RENDER THREAD." );
 
+    CUL::FS::Path shaderPath = inShaderPath;
+    shaderPath.convertToSlash();
+
     std::unique_ptr<ShaderUnit> newShader = std::make_unique<ShaderUnit>();
     newShader->File.reset(
         CUL::CULInterface::getInstance()->getFF()->createRegularFileRawPtr(
-            inShaderPath ) );
-    CUL::FS::Path shaderPath = inShaderPath;
-    shaderPath.convertToSlash();
+            shaderPath ) );
 
     if( shaderPath.equals( CUL_STR( "embedded_shaders/basic_color.frag" ) ) )
     {
@@ -2573,8 +2574,11 @@ ShaderUnit* DeviceOpenGL::createShaderUnitForce( const CUL::FS::Path& inShaderPa
 
     setObjectName( LOGLW::EObjectType::SHADER, id, tableName );
 
-    m_shadersUnits[shaderPath.getPath()] = std::move( newShader );
-    return m_shadersUnits[shaderPath.getPath()].get();
+    // Use the File path as map key. On Windows Path::normalizePath converts '/' to '\',
+    // so shaderPath (after convertToSlash) can differ from File->getPath().
+    const String mapKey = newShader->File->getPath().getPath();
+    m_shadersUnits[mapKey] = std::move( newShader );
+    return m_shadersUnits[mapKey].get();
 }
 
 void DeviceOpenGL::deleteShaderUnit( ShaderUnit* inShaderUnit )
@@ -2586,18 +2590,19 @@ void DeviceOpenGL::deleteShaderUnit( ShaderUnit* inShaderUnit )
 
     glDeleteShader( inShaderUnit->ID );
 
-    const auto shaderPath = inShaderUnit->File->getPath();
-    const auto shaderPathString = shaderPath.getPath();
+    const String shaderPathString = inShaderUnit->File->getPath().getPath();
 
     const auto it = m_shadersUnits.find( shaderPathString );
-    CUL::Assert::simple( it != m_shadersUnits.end(), "NOT IN THE RENDER THREAD." );
+    CUL::Assert::simple( it != m_shadersUnits.end(), "Shader not found." );
     m_shadersUnits.erase( it );
 }
 
 ShaderUnit* DeviceOpenGL::findShader( const CUL::FS::Path& shaderPath ) const
 {
     std::lock_guard<std::mutex> locker( m_shadersMtx );
-    const auto it = m_shadersUnits.find( shaderPath );
+    // Normalize via Path copy so Windows '\' vs '/' matches the map key.
+    const CUL::FS::Path normalized( shaderPath.getPath() );
+    const auto it = m_shadersUnits.find( normalized.getPath() );
     if( it == m_shadersUnits.end() )
     {
         return nullptr;

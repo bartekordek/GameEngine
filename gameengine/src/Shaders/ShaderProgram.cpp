@@ -130,8 +130,12 @@ void ShaderProgram::releaseShaderUnits()
 {
     for( auto& [shaderType, si] : m_shaders )
     {
-        detachShader( EExecuteType::Now, si.SU->ID );
-        getDevice()->deleteShaderUnit( si.SU );
+        if( si.SU )
+        {
+            detachShader( EExecuteType::Now, si.SU->ID );
+            getDevice()->deleteShaderUnit( si.SU );
+            si.SU = nullptr;
+        }
     }
     m_shaders.clear();
 }
