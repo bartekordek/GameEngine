@@ -46,8 +46,9 @@ struct EditorState
     EShaderUnitState ShaderUnitState{ EShaderUnitState::Empty };
 };
 
-ShaderEditor::ShaderEditor( const LOGLW::WinSize& inWinSize, const LOGLW::WinPos& inWinPos ):
-    m_winSize( inWinSize ), m_winPos( inWinPos )
+ShaderEditor::ShaderEditor( const LOGLW::WinSize& inWinSize, const LOGLW::WinPos& inWinPos )
+    : m_winSize( inWinSize )
+    , m_winPos( inWinPos )
 {
 }
 
@@ -63,7 +64,7 @@ void ShaderEditor::run()
     engineParams.WinDataVal.Name = "gameengineShaderEditorApp";
 
     m_engine = LOGLW::IGameEngine::createGameEngine( engineParams );
-    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLoger() ) );
+    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLogger() ) );
     m_engine->startRenderingLoop();
 
     m_engine->addMouseEventCallback(
@@ -164,7 +165,8 @@ void ShaderEditor::afterInit()
     x1, y1, z1, r1, g1, b1,
     x2, y2, z2, r2, g2, b2,
     */
-    std::vector<float> vertices = { 0.0f, 0.0f, 0.f, 1.f, 0.f, 0.f, 1.0f, 1.0f, 0.f, 1.f, 0.f, 0.f, 1.0f, 0.0f, 0.f, 1.f, 0.f, 0.f };
+    std::vector<float> vertices = { 0.0f, 0.0f, 0.f, 1.f,  0.f,  0.f, 1.0f, 1.0f, 0.f,
+                                    1.f,  0.f,  0.f, 1.0f, 0.0f, 0.f, 1.f,  0.f,  0.f };
 
     vertData.Data.createFrom( vertices );
 
@@ -205,16 +207,13 @@ void ShaderEditor::timer()
 void ShaderEditor::guiIteration( float x, float y )
 {
     drawLeftWindow( x, y );
-    //drawRightWindow( x, y );
+    // drawRightWindow( x, y );
 }
 
 void ShaderEditor::drawLeftWindow( float x, float /*y*/ )
 {
     const static String name = "Left";
-    ImGui::Begin( *name,
-                  nullptr,
-                  ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar );
+    ImGui::Begin( *name, nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar );
 
     auto winSize = m_engine->getMainWindow()->getSize();
     const auto targetHeight = (float)winSize.H * 1.0f;
@@ -270,10 +269,7 @@ void ShaderEditor::drawLeftWindow( float x, float /*y*/ )
             for( const String& uniformName : uniformNames )
             {
                 const auto& uniformVal = m_shader->getUniformValue( uniformName );
-                ImGui::Text( "ID: %d, Name: %s, Type: %s",
-                             uniformVal.Id,
-                             *uniformVal.Name,
-                             *uniformVal.TypeName );
+                ImGui::Text( "ID: %d, Name: %s, Type: %s", uniformVal.Id, *uniformVal.Name, *uniformVal.TypeName );
                 if( uniformVal.Type == LOGLW::DataType::FLOAT )
                 {
                     ImGui::SameLine();
@@ -286,20 +282,12 @@ void ShaderEditor::drawLeftWindow( float x, float /*y*/ )
                 }
                 if( uniformVal.Type == LOGLW::DataType::FLOAT_MAT4 )
                 {
-                    const glm::mat4 currentValue =
-                        std::get<glm::mat4>( uniformVal.Value );
+                    const glm::mat4 currentValue = std::get<glm::mat4>( uniformVal.Value );
                     constexpr std::size_t bufferSize{ 32u };
                     char tableName[bufferSize];
-                    snprintf( tableName,
-                              bufferSize,
-                              "%s - %s",
-                              *m_shader->getName(),
-                              *uniformName );
+                    snprintf( tableName, bufferSize, "%s - %s", *m_shader->getName(), *uniformName );
 
-                    static ImGuiTableFlags flags =
-                        ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable |
-                        ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV |
-                        ImGuiTableFlags_ContextMenuInBody;
+                    static ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_ContextMenuInBody;
                     if( ImGui::BeginTable( tableName, 4, flags ) )
                     {
                         std::int32_t rowId{ 0 };
@@ -362,8 +350,7 @@ LOGLW::DataType glslTypeToDataType( const std::string& type )
     return LOGLW::DataType::NONE;
 }
 
-void appendUniformsFromSource( const std::string& source,
-                               std::vector<std::pair<std::string, std::string>>& out )
+void appendUniformsFromSource( const std::string& source, std::vector<std::pair<std::string, std::string>>& out )
 {
     std::size_t pos = 0;
     while( pos < source.size() )
@@ -372,10 +359,8 @@ void appendUniformsFromSource( const std::string& source,
         if( u == std::string::npos )
             break;
 
-        const bool boundaryBefore =
-            u == 0 || !isIdentChar( source[u - 1] );
-        const bool boundaryAfter =
-            u + 7 >= source.size() || !isIdentChar( source[u + 7] );
+        const bool boundaryBefore = u == 0 || !isIdentChar( source[u - 1] );
+        const bool boundaryAfter = u + 7 >= source.size() || !isIdentChar( source[u + 7] );
         if( !boundaryBefore || !boundaryAfter )
         {
             pos = u + 7;
@@ -384,8 +369,7 @@ void appendUniformsFromSource( const std::string& source,
 
         // Skip if this "uniform" sits on a // comment line.
         const std::size_t lineStart = source.rfind( '\n', u );
-        const std::size_t commentPos = source.find(
-            "//", lineStart == std::string::npos ? 0 : lineStart );
+        const std::size_t commentPos = source.find( "//", lineStart == std::string::npos ? 0 : lineStart );
         if( commentPos != std::string::npos && commentPos < u )
         {
             pos = u + 7;
@@ -393,40 +377,30 @@ void appendUniformsFromSource( const std::string& source,
         }
 
         std::size_t i = u + 7;
-        while( i < source.size() &&
-               std::isspace( static_cast<unsigned char>( source[i] ) ) )
-            ++i;
+        while( i < source.size() && std::isspace( static_cast<unsigned char>( source[i] ) ) ) ++i;
 
         const std::size_t typeStart = i;
-        while( i < source.size() && isIdentChar( source[i] ) )
-            ++i;
+        while( i < source.size() && isIdentChar( source[i] ) ) ++i;
         const std::string type = source.substr( typeStart, i - typeStart );
 
-        while( i < source.size() &&
-               std::isspace( static_cast<unsigned char>( source[i] ) ) )
-            ++i;
+        while( i < source.size() && std::isspace( static_cast<unsigned char>( source[i] ) ) ) ++i;
 
         const std::size_t nameStart = i;
-        while( i < source.size() && isIdentChar( source[i] ) )
-            ++i;
+        while( i < source.size() && isIdentChar( source[i] ) ) ++i;
         const std::string name = source.substr( nameStart, i - nameStart );
 
         // Skip uniform blocks: uniform ... Name {
         std::size_t look = i;
-        while( look < source.size() &&
-               std::isspace( static_cast<unsigned char>( source[look] ) ) )
-            ++look;
+        while( look < source.size() && std::isspace( static_cast<unsigned char>( source[look] ) ) ) ++look;
         const bool isBlock = look < source.size() && source[look] == '{';
 
         if( !isBlock && !type.empty() && !name.empty() )
         {
-            const bool already =
-                std::any_of( out.begin(),
-                             out.end(),
-                             [&name]( const auto& p )
-                             {
-                                 return p.second == name;
-                             } );
+            const bool already = std::any_of( out.begin(), out.end(),
+                                              [&name]( const auto& p )
+                                              {
+                                                  return p.second == name;
+                                              } );
             if( !already )
                 out.emplace_back( type, name );
         }
@@ -436,8 +410,7 @@ void appendUniformsFromSource( const std::string& source,
 }
 }  // namespace
 
-std::vector<std::pair<std::string, std::string>>
-ShaderEditor::parseDeclaredUniforms() const
+std::vector<std::pair<std::string, std::string>> ShaderEditor::parseDeclaredUniforms() const
 {
     std::vector<std::pair<std::string, std::string>> declared;
     for( const auto& [editorName, editorState] : m_editors )
@@ -445,8 +418,7 @@ ShaderEditor::parseDeclaredUniforms() const
         (void)editorName;
         if( !editorState )
             continue;
-        appendUniformsFromSource( editorState->CachedText.getSTDString(),
-                                  declared );
+        appendUniformsFromSource( editorState->CachedText.getSTDString(), declared );
     }
     return declared;
 }
@@ -460,37 +432,24 @@ void ShaderEditor::drawCreateUniformPopup()
     static float vec4Val[4]{ 1.f, 1.f, 1.f, 1.f };
     static char statusMsg[192]{};
 
-    if( !ImGui::BeginPopupModal( "Create_Uniform",
-                                 nullptr,
-                                 ImGuiWindowFlags_AlwaysAutoResize ) )
+    if( !ImGui::BeginPopupModal( "Create_Uniform", nullptr, ImGuiWindowFlags_AlwaysAutoResize ) )
     {
         return;
     }
 
-    ImGui::TextUnformatted(
-        "Set an active uniform (OpenGL drops unused ones)." );
+    ImGui::TextUnformatted( "Set an active uniform (OpenGL drops unused ones)." );
     ImGui::Separator();
 
     const auto declared = parseDeclaredUniforms();
     const auto activeNames = m_shader->getUniformsNames();
 
-    if( !declared.empty() &&
-        ImGui::BeginCombo( "Declared",
-                           nameBuf[0] != '\0' ? nameBuf : "Select..." ) )
+    if( !declared.empty() && ImGui::BeginCombo( "Declared", nameBuf[0] != '\0' ? nameBuf : "Select..." ) )
     {
         for( const auto& [glslType, glslName] : declared )
         {
-            const bool isActive =
-                std::find( activeNames.begin(),
-                           activeNames.end(),
-                           String( glslName.c_str() ) ) != activeNames.end();
+            const bool isActive = std::find( activeNames.begin(), activeNames.end(), String( glslName.c_str() ) ) != activeNames.end();
             char label[96];
-            snprintf( label,
-                      IM_ARRAYSIZE( label ),
-                      "%s %s%s",
-                      glslType.c_str(),
-                      glslName.c_str(),
-                      isActive ? "" : " (optimized out)" );
+            snprintf( label, IM_ARRAYSIZE( label ), "%s %s%s", glslType.c_str(), glslName.c_str(), isActive ? "" : " (optimized out)" );
             const bool selected = ( glslName == nameBuf );
             if( ImGui::Selectable( label, selected ) )
             {
@@ -503,25 +462,16 @@ void ShaderEditor::drawCreateUniformPopup()
         ImGui::EndCombo();
     }
 
-    const bool enterPressed = ImGui::InputText(
-        "Name",
-        nameBuf,
-        IM_ARRAYSIZE( nameBuf ),
-        ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsNoBlank );
+    const bool enterPressed = ImGui::InputText( "Name", nameBuf, IM_ARRAYSIZE( nameBuf ), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsNoBlank );
 
     const String uniformName = nameBuf;
-    const bool isActive =
-        nameBuf[0] != '\0' &&
-        std::find( activeNames.begin(), activeNames.end(), uniformName ) !=
-            activeNames.end();
+    const bool isActive = nameBuf[0] != '\0' && std::find( activeNames.begin(), activeNames.end(), uniformName ) != activeNames.end();
 
-    const auto declaredIt = std::find_if(
-        declared.begin(),
-        declared.end(),
-        [&]( const auto& p )
-        {
-            return p.second == nameBuf;
-        } );
+    const auto declaredIt = std::find_if( declared.begin(), declared.end(),
+                                          [&]( const auto& p )
+                                          {
+                                              return p.second == nameBuf;
+                                          } );
     const bool isDeclared = declaredIt != declared.end();
 
     LOGLW::DataType dataType{ LOGLW::DataType::NONE };
@@ -570,10 +520,7 @@ void ShaderEditor::drawCreateUniformPopup()
                 ImGui::DragFloat3( "Value", vec3Val, 0.01f );
                 break;
             case LOGLW::DataType::FLOAT_VEC4:
-                ImGui::ColorEdit4( "Value",
-                                   vec4Val,
-                                   ImGuiColorEditFlags_Float |
-                                       ImGuiColorEditFlags_HDR );
+                ImGui::ColorEdit4( "Value", vec4Val, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR );
                 break;
             case LOGLW::DataType::FLOAT_MAT4:
                 ImGui::TextDisabled( "Uses identity matrix." );
@@ -603,18 +550,14 @@ void ShaderEditor::drawCreateUniformPopup()
         {
             if( isDeclared )
             {
-                snprintf( statusMsg,
-                          IM_ARRAYSIZE( statusMsg ),
+                snprintf( statusMsg, IM_ARRAYSIZE( statusMsg ),
                           "'%s' was optimized out. Reference it in the shader, "
                           "then Compile + Link.",
                           nameBuf );
             }
             else
             {
-                snprintf( statusMsg,
-                          IM_ARRAYSIZE( statusMsg ),
-                          "'%s' not found in source or linked program.",
-                          nameBuf );
+                snprintf( statusMsg, IM_ARRAYSIZE( statusMsg ), "'%s' not found in source or linked program.", nameBuf );
             }
             return;
         }
@@ -639,10 +582,7 @@ void ShaderEditor::drawCreateUniformPopup()
                 value = glm::mat4( 1.f );
                 break;
             default:
-                snprintf( statusMsg,
-                          IM_ARRAYSIZE( statusMsg ),
-                          "Unsupported type: %s",
-                          typeLabel.c_str() );
+                snprintf( statusMsg, IM_ARRAYSIZE( statusMsg ), "Unsupported type: %s", typeLabel.c_str() );
                 return;
         }
 
@@ -671,10 +611,7 @@ void ShaderEditor::drawCreateUniformPopup()
 void ShaderEditor::drawRightWindow( float /*x*/, float /*y*/ )
 {
     const static String name = "Right";
-    ImGui::Begin( *name,
-                  nullptr,
-                  ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar );
+    ImGui::Begin( *name, nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar );
 
     auto winSize = m_engine->getMainWindow()->getSize();
     const auto targetHeight = (float)winSize.H * 1.0f;
@@ -690,18 +627,11 @@ void ShaderEditor::drawRightWindow( float /*x*/, float /*y*/ )
 
     ImGui::Text( "Eye pos: x: %f, y: %f, z: %f", eyePos.x, eyePos.y, eyePos.z );
     constexpr float toDeg = 180.f / CUL::Math::PI_F;
-    ImGui::Text( "Eye pos in spherical [rad]: theta: %f, phi: %f, r: %f",
-                 m_cameraPosSp.getTheta(),
-                 m_cameraPosSp.getPhi(),
-                 m_cameraPosSp.getR() );
-    ImGui::Text( "Eye pos in spherical [deg]: theta: %f, phi: %f, r: %f",
-                 m_cameraPosSp.getTheta() * toDeg,
-                 m_cameraPosSp.getPhi() * toDeg,
-                 m_cameraPosSp.getR() );
+    ImGui::Text( "Eye pos in spherical [rad]: theta: %f, phi: %f, r: %f", m_cameraPosSp.getTheta(), m_cameraPosSp.getPhi(), m_cameraPosSp.getR() );
+    ImGui::Text( "Eye pos in spherical [deg]: theta: %f, phi: %f, r: %f", m_cameraPosSp.getTheta() * toDeg, m_cameraPosSp.getPhi() * toDeg, m_cameraPosSp.getR() );
 
     float theta = m_cameraPosSp.getTheta();
-    if( ImGui::SliderFloat(
-            "Theta Rad", &theta, 0.0f, CUL::MATH::SphericalCoord<float>::TwoPi * 0.5f ) )
+    if( ImGui::SliderFloat( "Theta Rad", &theta, 0.0f, CUL::MATH::SphericalCoord<float>::TwoPi * 0.5f ) )
     {
         m_cameraPosSp.setTheta( theta );
         m_cameraPosSp.toCarthezian( m_eye.x, m_eye.y, m_eye.z );
@@ -718,8 +648,7 @@ void ShaderEditor::drawRightWindow( float /*x*/, float /*y*/ )
     }
 
     float phi = m_cameraPosSp.getPhi();
-    if( ImGui::SliderFloat(
-            "Phi Rad", &phi, 0.f, CUL::MATH::SphericalCoord<float>::TwoPi * 0.5f ) )
+    if( ImGui::SliderFloat( "Phi Rad", &phi, 0.f, CUL::MATH::SphericalCoord<float>::TwoPi * 0.5f ) )
     {
         m_cameraPosSp.setPhi( phi );
         m_cameraPosSp.toCarthezian( m_eye.x, m_eye.y, m_eye.z );
@@ -893,7 +822,7 @@ void ShaderEditor::onMouseEvent( const LOGLW::MouseData& mouseData )
     if( mouseData.getEventType() == LOGLW::MouseData::EventType::MOUSEWHEEL )
     {
         const auto whellY = mouseData.getWheelY();
-        m_engine->getLoger()->logVariable( CUL::LOG::Severity::Warn, "ShaderEditor::onMouseEvent MOUSEWHEEL y: %d", whellY );
+        m_engine->getLogger()->logVariable( CUL::LOG::Severity::Warn, "ShaderEditor::onMouseEvent MOUSEWHEEL y: %d", whellY );
         const float whellYf = 0.8f * static_cast<float>( whellY );
         m_cameraPosSp.incrementR( -whellYf );
         m_cameraPosSp.toCarthezian( m_eye.x, m_eye.y, m_eye.z );
@@ -911,7 +840,7 @@ void ShaderEditor::onMouseEvent( const LOGLW::MouseData& mouseData )
             const std::int32_t diffX = m_lastMouseX - mouseX;
             const std::int32_t diffY = m_lastMouseY - mouseY;
 
-            m_engine->getLoger()->logVariable( CUL::LOG::Severity::Warn, "ShaderEditor::onMouseEvent DIFF x: %d, y: %d", diffX, diffY );
+            m_engine->getLogger()->logVariable( CUL::LOG::Severity::Warn, "ShaderEditor::onMouseEvent DIFF x: %d, y: %d", diffX, diffY );
 
             constexpr float divider{ 255.f };
             m_cameraPosSp.incrementTheta( static_cast<float>( diffX ) / divider );

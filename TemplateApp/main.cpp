@@ -15,8 +15,9 @@ int main( int  // argc
     return 0;
 }
 
-CApp::CApp( bool fullscreen, unsigned width, unsigned height, int x, int y, const char* winName, const char* configPath ):
-    LOGLW::IGameEngineApp( fullscreen, width, height, x, y, winName, configPath, false )
+CApp::CApp(
+    bool fullscreen, unsigned width, unsigned height, int x, int y, const char* winName, const char* configPath )
+    : LOGLW::IGameEngineApp( fullscreen, width, height, x, y, winName, configPath, false )
 {
 }
 
@@ -29,6 +30,8 @@ void CApp::onInit()
         {
             guiIteration( x, y );
         } );
+    {
+    }
 }
 
 void CApp::customFrame()
@@ -38,13 +41,14 @@ void CApp::customFrame()
 void CApp::guiIteration( float x, float /*y*/ )
 {
     ImGui::Begin( "MAIN", nullptr,
-                  ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar );
+                  ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse |
+                      ImGuiWindowFlags_NoTitleBar );
 
     ImGui::SetWindowPos( { x, 0 } );
 
     if( ImGui::Button( "Test button!" ) )
     {
-        m_oglw->getLoger()->logVariable( CUL::LOG::Severity::Warn, "Button pushed!" );
+        m_oglw->getLogger()->logVariable( CUL::LOG::Severity::Warn, "Button pushed!" );
     }
 
     ImGui::End();

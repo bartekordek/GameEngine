@@ -5,9 +5,16 @@
 
 #include "CUL/Time.hpp"
 
-using namespace LOGLW;
+namespace LOGLW
+{
 
-IGameEngineApp::IGameEngineApp( bool fullscreen, unsigned width, unsigned height, int x, int y, const char* winName, const char* configPath,
+IGameEngineApp::IGameEngineApp( bool fullscreen,
+                                unsigned width,
+                                unsigned height,
+                                int x,
+                                int y,
+                                const char* winName,
+                                const char* configPath,
                                 bool legacy )
 {
     LOGLW::WinData windowData;
@@ -19,7 +26,11 @@ IGameEngineApp::IGameEngineApp( bool fullscreen, unsigned width, unsigned height
     init( windowData, fullscreen, configPath, legacy );
 }
 
-IGameEngineApp::IGameEngineApp( bool fullscreen, unsigned width, unsigned height, WinOrientation orientation, const char* winName,
+IGameEngineApp::IGameEngineApp( bool fullscreen,
+                                unsigned width,
+                                unsigned height,
+                                WinOrientation orientation,
+                                const char* winName,
                                 const char* configPath,
                                 bool legacy )
 {
@@ -33,8 +44,7 @@ IGameEngineApp::IGameEngineApp( bool fullscreen, unsigned width, unsigned height
     init( windowData, fullscreen, configPath, legacy );
 }
 
-IGameEngineApp::IGameEngineApp( const LOGLW::WinData& inWinData,
-                                const char* inConfigPath )
+IGameEngineApp::IGameEngineApp( const LOGLW::WinData& inWinData, const char* inConfigPath )
 {
     init( inWinData, inWinData.FullScreen, inConfigPath, false );
 }
@@ -45,7 +55,7 @@ void IGameEngineApp::init( const LOGLW::WinData& windowData, bool fullscreen, co
     params.ConfigPath = configPath;
     params.WinDataVal = windowData;
     m_oglw.reset( LOGLW::IGameEngine::createGameEngine( params ) );
-    m_logger = m_oglw->getLoger();
+    m_logger = m_oglw->getLogger();
     m_device = m_oglw->getDevice();
     m_oglw->registerKeyboardEventListener( this );
     m_oglw->registerMouseEventListener( this );
@@ -131,3 +141,4 @@ void IGameEngineApp::setLogicThreadSleep( int sleepInMs )
 IGameEngineApp::~IGameEngineApp()
 {
 }
+}  // namespace LOGLW

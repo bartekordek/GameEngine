@@ -9,8 +9,11 @@
 
 #include "CUL/ITimer.hpp"
 
-Game::Game( int rows, int cols, const LOGLW::WinPos& windowPos, const LOGLW::WinSize& winSize ):
-    m_windowPos( windowPos ), m_windowSize( winSize ), m_rowsCount( rows ), m_colsCount( cols )
+Game::Game( int rows, int cols, const LOGLW::WinPos& windowPos, const LOGLW::WinSize& winSize )
+    : m_windowPos( windowPos )
+    , m_windowSize( winSize )
+    , m_rowsCount( rows )
+    , m_colsCount( cols )
 {
     m_background.resize( rows );
     for( auto& row : m_background )
@@ -34,7 +37,7 @@ Game::Game( int rows, int cols, const LOGLW::WinPos& windowPos, const LOGLW::Win
     m_sdlw->registerMouseEventListener( this );
     m_sdlw->registerKeyboardEventListener( this );
 
-    m_logger = m_oglw->getLoger();
+    m_logger = m_oglw->getLogger();
     m_utility = m_oglw->getDevice();
 
     m_oglw->onInitialize(

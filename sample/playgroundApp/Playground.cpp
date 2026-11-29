@@ -57,7 +57,7 @@ void Playground::run()
         } );
     m_engine->startRenderingLoop();
 
-    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLoger() ) );
+    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLogger() ) );
 
     m_engine->runEventLoop();
 }
@@ -78,50 +78,50 @@ void Playground::afterInit()
     m_mainWindow->toggleFpsCounter( true, 8u );
 
     m_engine->drawDebugInfo( true );
-    //m_engine->drawOrigin( true );
+    // m_engine->drawOrigin( true );
 
     const float z = 26.f;
     const float x = 1.f;
-    //const float yTriangle = -1.f;
+    // const float yTriangle = -1.f;
     const float yCube = -3.f;
 
-    //m_triangleModern = m_engine->createTriangle( nullptr, false );
-    //m_triangleModern->setColor( LOGLW::ColorE::RED );
-    //m_triangleModern->getTransform()->setPositionAbsolute( { -x, yTriangle, z } );
-    //m_triangleModern->setName( "m_triangleModern" );
+    // m_triangleModern = m_engine->createTriangle( nullptr, false );
+    // m_triangleModern->setColor( LOGLW::ColorE::RED );
+    // m_triangleModern->getTransform()->setPositionAbsolute( { -x, yTriangle, z } );
+    // m_triangleModern->setName( "m_triangleModern" );
 
-    //m_triangleLegacy = m_engine->createTriangle( nullptr, false );
-    //m_triangleLegacy->setColor( LOGLW::ColorE::BLUE );
-    //m_triangleLegacy->getTransform()->setPositionAbsolute( { x, yTriangle, z } );
-    //m_triangleLegacy->setName( "m_triangleLegacy" );
+    // m_triangleLegacy = m_engine->createTriangle( nullptr, false );
+    // m_triangleLegacy->setColor( LOGLW::ColorE::BLUE );
+    // m_triangleLegacy->getTransform()->setPositionAbsolute( { x, yTriangle, z } );
+    // m_triangleLegacy->setName( "m_triangleLegacy" );
 
-    //m_quadModern = m_engine->createQuad( nullptr );
-    //m_quadModern->setName( "m_quadModern" );
-    //m_quadModern->setColor( CUL::Graphics::ColorE::RED );
-    //m_quadModern->getTransform()->setPositionAbsolute( { 0.f, 4.f, z } );
-    //m_quadModern->getTransform()->setPivot( { 1.f, 0.5f, 0.f } );
-    //m_quadModern->getTransform()->setScale( { 1.f, 1.f, 0.f } );
+    // m_quadModern = m_engine->createQuad( nullptr );
+    // m_quadModern->setName( "m_quadModern" );
+    // m_quadModern->setColor( CUL::Graphics::ColorE::RED );
+    // m_quadModern->getTransform()->setPositionAbsolute( { 0.f, 4.f, z } );
+    // m_quadModern->getTransform()->setPivot( { 1.f, 0.5f, 0.f } );
+    // m_quadModern->getTransform()->setScale( { 1.f, 1.f, 0.f } );
 
-    //m_quadLegacy = m_engine->createQuad( nullptr, false );
-    //m_quadLegacy->setName( "m_quadLegacy" );
-    //m_quadLegacy->setColor( CUL::Graphics::ColorE::BLUE );
-    //m_quadLegacy->getTransform()->setPositionAbsolute( { 0.f, 2.f, z } );
-    //m_quadLegacy->getTransform()->setPivot( { 1.f, 0.5f, 0.f } );
-    //m_quadLegacy->getTransform()->setScale( { 1.f, 1.f, 0.f } );
+    // m_quadLegacy = m_engine->createQuad( nullptr, false );
+    // m_quadLegacy->setName( "m_quadLegacy" );
+    // m_quadLegacy->setColor( CUL::Graphics::ColorE::BLUE );
+    // m_quadLegacy->getTransform()->setPositionAbsolute( { 0.f, 2.f, z } );
+    // m_quadLegacy->getTransform()->setPivot( { 1.f, 0.5f, 0.f } );
+    // m_quadLegacy->getTransform()->setScale( { 1.f, 1.f, 0.f } );
 
-    //g_sprite = m_engine->createSprite( "../../media/texture.png" );
-    //g_sprite->setName( "g_sprite" );
-    //g_sprite->getTransform()->setPositionToParent( { -0.2f, 0.f, 24.f } );
+    // g_sprite = m_engine->createSprite( "../../media/texture.png" );
+    // g_sprite->setName( "g_sprite" );
+    // g_sprite->getTransform()->setPositionToParent( { -0.2f, 0.f, 24.f } );
 
     m_cubeModern = m_engine->createCube( false );
     m_cubeModern->getTransform()->setPositionAbsolute( { -x, yCube, z } );
     m_cubeModern->setColor( CUL::Graphics::ColorE::BLUE );
     m_cubeModern->setName( "m_cubeModern" );
 
-    //m_cubeLegacy = m_engine->createCube( false );
-    //m_cubeLegacy->getTransform()->setPositionAbsolute( { x, yCube, z } );
-    //m_cubeLegacy->setColor( CUL::Graphics::ColorE::RED );
-    //m_cubeLegacy->setName( "m_cubeLegacy" );
+    // m_cubeLegacy = m_engine->createCube( false );
+    // m_cubeLegacy->getTransform()->setPositionAbsolute( { x, yCube, z } );
+    // m_cubeLegacy->setColor( CUL::Graphics::ColorE::RED );
+    // m_cubeLegacy->setName( "m_cubeLegacy" );
 
     m_timer->runEveryPeriod(
         [this]()

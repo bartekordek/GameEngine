@@ -55,8 +55,7 @@ GameEngineConcrete::GameEngineConcrete( LOGLW::ISDL2Wrapper* sdl2w, bool )
     auto initTask = [this]()
     {
         DebugSystemParams params;
-        static_assert( (int)ETextureUnitIndex::UNIT_0 == GL_TEXTURE0,
-                       "Incorrect texture unit mapping." );
+        static_assert( (int)ETextureUnitIndex::UNIT_0 == GL_TEXTURE0, "Incorrect texture unit mapping." );
 
         m_imageLoader = m_cul->getImageLoader();
 
@@ -65,8 +64,7 @@ GameEngineConcrete::GameEngineConcrete( LOGLW::ISDL2Wrapper* sdl2w, bool )
         const auto config = m_sdlW->getConfig();
         if( config )
         {
-            const CUL::ThreeState threeState =
-                config->getValue( "OPENGL_FORCE_LEGACY" ).toBool();
+            const CUL::ThreeState threeState = config->getValue( "OPENGL_FORCE_LEGACY" ).toBool();
             forceLegacy = threeState == CUL::ThreeState::True ? true : false;
         }
 
@@ -104,8 +102,7 @@ GameEngineConcrete::GameEngineConcrete( LOGLW::ISDL2Wrapper* sdl2w, bool )
         registerObjectForUtility();
 
         m_glContext = m_renderDevice->initContextVersion( m_activeWindow );
-        m_logger->logInfo( "GameEngineConcrete::initialize(), OpenGL version: %s",
-                           m_glContext.glVersion.getUtfChar() );
+        m_logger->logInfo( "GameEngineConcrete::initialize(), OpenGL version: %s", m_glContext.glVersion.getUtfChar() );
 
         m_debugSystem.reset( DebugSystemBase::create( m_renderDevice->getType() ) );
 
@@ -123,13 +120,11 @@ GameEngineConcrete::GameEngineConcrete( LOGLW::ISDL2Wrapper* sdl2w, bool )
         }
 
         CUL::ThreeState drawDebugInfo =
-            config ? config->getValue( "DRAW_DEBUG_INFO" ).toBool()
-                   : CUL::ThreeState::Undetermined;
+            config ? config->getValue( "DRAW_DEBUG_INFO" ).toBool() : CUL::ThreeState::Undetermined;
 
-        toggleDrawDebugInfo( ( drawDebugInfo == CUL::ThreeState::True ||
-                               drawDebugInfo == CUL::ThreeState::Undetermined )
-                                 ? true
-                                 : false );
+        toggleDrawDebugInfo(
+            ( drawDebugInfo == CUL::ThreeState::True || drawDebugInfo == CUL::ThreeState::Undetermined ) ? true
+                                                                                                         : false );
     };
     {
         std::lock_guard<std::mutex> lock( m_initTasksMtx );
@@ -222,8 +217,7 @@ void GameEngineConcrete::stopRenderingLoop()
 
 void GameEngineConcrete::onInitialize( const EmptyFunctionCallback& callback )
 {
-    CUL::Assert::simple( m_hasBeenInitialized == false,
-                         "Wrapper already initialized, no need in defining " );
+    CUL::Assert::simple( m_hasBeenInitialized == false, "Wrapper already initialized, no need in defining " );
     m_onInitializeCallback = callback;
 }
 
@@ -237,7 +231,7 @@ IImageLoader* GameEngineConcrete::getImageLoader()
     return m_imageLoader;
 }
 
-CUL::LOG::ILogger* GameEngineConcrete::getLoger()
+CUL::LOG::ILogger* GameEngineConcrete::getLogger()
 {
     return m_logger;
 }
@@ -268,15 +262,11 @@ Sprite* GameEngineConcrete::createSprite( const String& path, bool )
     return sprite;
 }
 
-Sprite* GameEngineConcrete::createSprite( unsigned* data,
-                                          unsigned width,
-                                          unsigned height,
-                                          bool )
+Sprite* GameEngineConcrete::createSprite( unsigned* data, unsigned width, unsigned height, bool )
 {
     auto sprite = new Sprite( nullptr, false );
     auto textureId = m_renderDevice->generateTexture();
-    sprite->LoadImage(
-        (CUL::Graphics::DataType*)data, width, height, m_imageLoader, textureId );
+    sprite->LoadImage( (CUL::Graphics::DataType*)data, width, height, m_imageLoader, textureId );
     m_renderDevice->bindTexture( textureId );
 
     const auto& ii = sprite->getImageInfo();
@@ -289,10 +279,8 @@ Sprite* GameEngineConcrete::createSprite( unsigned* data,
     td.data = sprite->getData();
     m_renderDevice->setTextureData( textureId, td );
 
-    m_renderDevice->setTextureParameter(
-        textureId, TextureParameters::MAG_FILTER, TextureFilterType::LINEAR );
-    m_renderDevice->setTextureParameter(
-        textureId, TextureParameters::MIN_FILTER, TextureFilterType::LINEAR );
+    m_renderDevice->setTextureParameter( textureId, TextureParameters::MAG_FILTER, TextureFilterType::LINEAR );
+    m_renderDevice->setTextureParameter( textureId, TextureParameters::MIN_FILTER, TextureFilterType::LINEAR );
 
     m_renderDevice->bindTexture( 0 );
 
@@ -370,8 +358,7 @@ void GameEngineConcrete::initialize()
     m_logger->log( "GameEngineConcrete::initialize()..." );
 
     const auto& winSize = m_activeWindow->getSize();
-    const float aspectRatio =
-        static_cast<float>( winSize.W ) / static_cast<float>( winSize.H );
+    const float aspectRatio = static_cast<float>( winSize.W ) / static_cast<float>( winSize.H );
     getCamera().setAspectRatio( aspectRatio );
 
     m_sdlW->registerSDLEventObserver( this );
@@ -473,9 +460,7 @@ void GameEngineConcrete::renderFrame()
     finishFrame();
 }
 
-void drawObjects( std::set<IObject*>& shownList,
-                  IObject* currentObject,
-                  const String& name );
+void drawObjects( std::set<IObject*>& shownList, IObject* currentObject, const String& name );
 
 #if _MSC_VER
     #pragma warning( push )
@@ -490,10 +475,7 @@ void GameEngineConcrete::renderInfo()
     if( getDrawDebugInfo() )
     {
         String name = "INFO LOG";
-        ImGui::Begin( *name,
-                      nullptr,
-                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse |
-                          ImGuiWindowFlags_NoTitleBar );
+        ImGui::Begin( *name, nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar );
         ImGui::SetWindowPos( { 0, 0 } );
 
         const auto& winSize = m_activeWindow->getSize();
@@ -511,20 +493,16 @@ void GameEngineConcrete::renderInfo()
         gpuCurrent /= 1024;
 
         ImGui::Text( "GPU USAGE:" );
-        const String val =
-            String::createFromPrintf( "%f MB/%f MB", gpuCurrent, gputTotal );
+        const String val = String::createFromPrintf( "%f MB/%f MB", gpuCurrent, gputTotal );
         ImGui::ProgressBar( gpuCurrent / gputTotal, ImVec2( 0.f, 0.f ), *val );
 
         auto res = false;
         {
-            static bool isPerspective =
-                getCamera().getProjectionType() == LOGLW::ProjectionType::PERSPECTIVE;
+            static bool isPerspective = getCamera().getProjectionType() == LOGLW::ProjectionType::PERSPECTIVE;
             res = ImGui::Checkbox( "Projection is Perspective", &isPerspective );
             if( res )
             {
-                getCamera().setProjectionType( isPerspective
-                                                   ? LOGLW::ProjectionType::PERSPECTIVE
-                                                   : LOGLW::ProjectionType::ORTO );
+                getCamera().setProjectionType( isPerspective ? LOGLW::ProjectionType::PERSPECTIVE : LOGLW::ProjectionType::ORTO );
                 getCamera().toggleProjectionChanged( true );
             }
         }
@@ -562,8 +540,7 @@ void GameEngineConcrete::renderInfo()
             res = ImGui::Checkbox( "Camera spherical mode", &isSpherical );
             if( res )
             {
-                getCamera().setCameraMode( isSpherical ? LOGLW::CameraMode::Spherical
-                                                       : LOGLW::CameraMode::Free );
+                getCamera().setCameraMode( isSpherical ? LOGLW::CameraMode::Spherical : LOGLW::CameraMode::Free );
             }
         }
 
@@ -587,16 +564,14 @@ void GameEngineConcrete::renderInfo()
             }
 
             float theta = getCamera().getSphericalTheta();
-            res = ImGui::SliderFloat( "Spherical theta (rad)", &theta, 0.f,
-                                      CUL::MATH::SphericalCoord<float>::TwoPi );
+            res = ImGui::SliderFloat( "Spherical theta (rad)", &theta, 0.f, CUL::MATH::SphericalCoord<float>::TwoPi );
             if( res )
             {
                 getCamera().setSphericalTheta( theta );
             }
 
             float phi = getCamera().getSphericalPhi();
-            res = ImGui::SliderFloat( "Spherical phi (rad)", &phi, 0.f,
-                                      CUL::MATH::Constants<float>::Pi );
+            res = ImGui::SliderFloat( "Spherical phi (rad)", &phi, 0.f, CUL::MATH::Constants<float>::Pi );
             if( res )
             {
                 getCamera().setSphericalPhi( phi );
@@ -637,10 +612,8 @@ void GameEngineConcrete::renderInfo()
         ImGui::Text( "FPS (Imgui): %4.2f", ImGui::GetIO().Framerate );
         ImGui::Text( "FrameTime: %4.2f ms", 1000.f / ImGui::GetIO().Framerate );
 
-        ImGui::Text( "Average frame ms: %f",
-                     m_renderFrameTimeManager->geAvgFrameTimeMS() );
-        ImGui::Text( "Target frame ms: %f",
-                     m_renderFrameTimeManager->getTargetFrameTimeMS() );
+        ImGui::Text( "Average frame ms: %f", m_renderFrameTimeManager->geAvgFrameTimeMS() );
+        ImGui::Text( "Target frame ms: %f", m_renderFrameTimeManager->getTargetFrameTimeMS() );
         ImGui::Text( "Average FPS: %f", m_renderFrameTimeManager->getAvgFPS() );
 
         drawObjectsInfo( debugInfoWidth, debugInfoHeight );
@@ -687,9 +660,7 @@ bool GameEngineConcrete::drawObjectsInfo( float& width, float& high )
     return true;
 }
 
-void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
-                                      IObject* currentObject,
-                                      const String& name )
+void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* currentObject, const String& name )
 {
     if( shownList.find( currentObject ) != shownList.end() )
     {
@@ -698,8 +669,7 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
 
     if( name.empty() )
     {
-        CUL::Assert::simple( false,
-                             "GameEngineConcrete::drawObjects: object has no name." );
+        CUL::Assert::simple( false, "GameEngineConcrete::drawObjects: object has no name." );
     }
 
     constexpr std::size_t stringBufferLength{ 32u };
@@ -739,16 +709,11 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
             {
                 if( ImGui::TreeNode( "Uniforms" ) )
                 {
-                    const std::vector<String> uniformNames =
-                        shaderProgram->getUniformsNames();
+                    const std::vector<String> uniformNames = shaderProgram->getUniformsNames();
                     for( const String& uniformName : uniformNames )
                     {
-                        const auto& uniformVal =
-                            shaderProgram->getUniformValue( uniformName );
-                        ImGui::Text( "ID: %d, Name: %s, Type: %s",
-                                     uniformVal.Id,
-                                     *uniformVal.Name,
-                                     *uniformVal.TypeName );
+                        const auto& uniformVal = shaderProgram->getUniformValue( uniformName );
+                        ImGui::Text( "ID: %d, Name: %s, Type: %s", uniformVal.Id, *uniformVal.Name, *uniformVal.TypeName );
                         if( uniformVal.Type == LOGLW::DataType::FLOAT )
                         {
                             ImGui::SameLine();
@@ -758,9 +723,7 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
                         {
                             glm::vec3 value = std::get<glm::vec3>( uniformVal.Value );
 
-                            auto ManagerValue =
-                                [&fString, shaderProgram]( float& inOutValue,
-                                                           const String& uniformName )
+                            auto ManagerValue = [&fString, shaderProgram]( float& inOutValue, const String& uniformName )
                             {
                                 bool changed{ false };
 
@@ -768,8 +731,7 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
 
                                 ImGui::PushItemWidth( -1 );
 
-                                if( ImGui::InputText(
-                                        *uniformName, stringBuffer, stringBufferLength ) )
+                                if( ImGui::InputText( *uniformName, stringBuffer, stringBufferLength ) )
                                 {
                                     fString = stringBuffer;
                                     if( fString.isFloat() )
@@ -790,26 +752,20 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
                             };
 
                             bool hasValueChanged{ false };
-                            hasValueChanged |=
-                                ManagerValue( value.x, uniformVal.Name + String( ".x" ) );
-                            hasValueChanged |=
-                                ManagerValue( value.y, uniformVal.Name + String( ".y" ) );
-                            hasValueChanged |=
-                                ManagerValue( value.z, uniformVal.Name + String( ".z" ) );
+                            hasValueChanged |= ManagerValue( value.x, uniformVal.Name + String( ".x" ) );
+                            hasValueChanged |= ManagerValue( value.y, uniformVal.Name + String( ".y" ) );
+                            hasValueChanged |= ManagerValue( value.z, uniformVal.Name + String( ".z" ) );
 
                             if( hasValueChanged )
                             {
-                                shaderProgram->setUniform(
-                                    EExecuteType::Now, uniformName, value );
+                                shaderProgram->setUniform( EExecuteType::Now, uniformName, value );
                             }
                         }
                         else if( uniformVal.Type == LOGLW::DataType::FLOAT_VEC4 )
                         {
                             glm::vec4 value = std::get<glm::vec4>( uniformVal.Value );
 
-                            auto ManagerValue =
-                                [&fString, shaderProgram]( float& inOutValue,
-                                                           const String& uniformName )
+                            auto ManagerValue = [&fString, shaderProgram]( float& inOutValue, const String& uniformName )
                             {
                                 bool changed{ false };
 
@@ -817,8 +773,7 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
 
                                 ImGui::PushItemWidth( -1 );
 
-                                if( ImGui::InputText(
-                                        *uniformName, stringBuffer, stringBufferLength ) )
+                                if( ImGui::InputText( *uniformName, stringBuffer, stringBufferLength ) )
                                 {
                                     fString = stringBuffer;
                                     if( fString.isFloat() )
@@ -839,38 +794,24 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
                             };
 
                             bool hasValueChanged{ false };
-                            hasValueChanged |=
-                                ManagerValue( value.x, uniformVal.Name + String( ".x" ) );
-                            hasValueChanged |=
-                                ManagerValue( value.y, uniformVal.Name + String( ".y" ) );
-                            hasValueChanged |=
-                                ManagerValue( value.z, uniformVal.Name + String( ".z" ) );
-                            hasValueChanged |=
-                                ManagerValue( value.w, uniformVal.Name + String( ".w" ) );
+                            hasValueChanged |= ManagerValue( value.x, uniformVal.Name + String( ".x" ) );
+                            hasValueChanged |= ManagerValue( value.y, uniformVal.Name + String( ".y" ) );
+                            hasValueChanged |= ManagerValue( value.z, uniformVal.Name + String( ".z" ) );
+                            hasValueChanged |= ManagerValue( value.w, uniformVal.Name + String( ".w" ) );
 
                             if( hasValueChanged )
                             {
-                                shaderProgram->setUniform(
-                                    EExecuteType::Now, uniformName, value );
+                                shaderProgram->setUniform( EExecuteType::Now, uniformName, value );
                             }
                         }
                         else if( uniformVal.Type == LOGLW::DataType::FLOAT_MAT4 )
                         {
-                            glm::mat4 currentValue =
-                                std::get<glm::mat4>( uniformVal.Value );
+                            glm::mat4 currentValue = std::get<glm::mat4>( uniformVal.Value );
                             constexpr std::size_t bufferSize{ 32 };
                             char tableName[bufferSize];
-                            snprintf( tableName,
-                                      bufferSize,
-                                      "## %s - %s",
-                                      *shaderProgram->getName(),
-                                      *uniformName );
+                            snprintf( tableName, bufferSize, "## %s - %s", *shaderProgram->getName(), *uniformName );
 
-                            static ImGuiTableFlags flags =
-                                ImGuiTableFlags_SizingStretchSame |
-                                ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersOuter |
-                                ImGuiTableFlags_BordersV |
-                                ImGuiTableFlags_ContextMenuInBody;
+                            static ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_ContextMenuInBody;
                             if( ImGui::BeginTable( tableName, 4, flags ) )
                             {
                                 for( std::int32_t row = 0; row < 4; ++row )
@@ -886,22 +827,14 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
                                         strcpy( buff, *fString );
                                         ImGui::PushItemWidth( -1 );
 
-                                        snprintf( labelBuffer,
-                                                  buffSize,
-                                                  "## r %d c %d",
-                                                  row,
-                                                  column );
-                                        if( ImGui::InputText(
-                                                labelBuffer, buff, buffSize ) )
+                                        snprintf( labelBuffer, buffSize, "## r %d c %d", row, column );
+                                        if( ImGui::InputText( labelBuffer, buff, buffSize ) )
                                         {
                                             fString = buff;
                                             if( fString.isFloat() )
                                             {
                                                 f0 = fString.toFloat();
-                                                shaderProgram->setUniform(
-                                                    EExecuteType::Now,
-                                                    uniformName,
-                                                    currentValue );
+                                                shaderProgram->setUniform( EExecuteType::Now, uniformName, currentValue );
                                             }
                                         }
                                         ImGui::PopItemWidth();
@@ -913,8 +846,7 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
                         else if( uniformVal.Type == LOGLW::DataType::SAMPLER_2D )
                         {
                             ImGui::SameLine();
-                            ImGui::Text( "val: %d",
-                                         std::get<std::int32_t>( uniformVal.Value ) );
+                            ImGui::Text( "val: %d", std::get<std::int32_t>( uniformVal.Value ) );
                         }
                     }
                     ImGui::TreePop();
@@ -927,8 +859,7 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
         {
             const std::size_t i{ 0u };
             LOGLW::VertexData& vertexData = vao->getVertexBuffer( i )->getData();
-            const char* primitiveType =
-                LOGLW::BasicTypes::toChar( vertexData.primitiveType );
+            const char* primitiveType = LOGLW::BasicTypes::toChar( vertexData.primitiveType );
             ImGui::Text( "Primitive type: %s", primitiveType );
             ImGui::Text( "VAO: %d, %s", vertexData.VAO, *vao->getName() );
             ImGui::Text( "VBO: %d", vertexData.VBO );
@@ -941,15 +872,10 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
 
                 if( ImGui::TreeNode( attNameStr ) )
                 {
-                    const std::int32_t dataTypSizeB = static_cast<std::int32_t>(
-                        LOGLW::BasicTypes::getSize( meta.Type ) );
+                    const std::int32_t dataTypSizeB = static_cast<std::int32_t>( LOGLW::BasicTypes::getSize( meta.Type ) );
                     // OpenGL: stride 0 means tightly packed (Size * sizeof(Type)).
-                    const std::int32_t effectiveStrideBytes =
-                        meta.StrideBytes != 0
-                            ? meta.StrideBytes
-                            : meta.Size * dataTypSizeB;
-                    const std::int32_t strideElCount =
-                        dataTypSizeB > 0 ? effectiveStrideBytes / dataTypSizeB : 0;
+                    const std::int32_t effectiveStrideBytes = meta.StrideBytes != 0 ? meta.StrideBytes : meta.Size * dataTypSizeB;
+                    const std::int32_t strideElCount = dataTypSizeB > 0 ? effectiveStrideBytes / dataTypSizeB : 0;
 
                     constexpr std::size_t textSize{ 16u };
                     char textInput[textSize];
@@ -964,41 +890,25 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
                     const char* typeName = LOGLW::BasicTypes::toChar( meta.Type );
                     ImGui::Text( "Data type: %s", typeName );
                     ImGui::Text( "Normalized: %s", meta.Normalized ? "true" : "false" );
-                    ImGui::Text( "Stride: %d (%d * %s)",
-                                 meta.StrideBytes,
-                                 strideElCount,
-                                 LOGLW::BasicTypes::toChar( meta.Type ) );
+                    ImGui::Text( "Stride: %d (%d * %s)", meta.StrideBytes, strideElCount, LOGLW::BasicTypes::toChar( meta.Type ) );
 
                     std::int32_t columnCount = meta.Size;
-                    std::int32_t rowsCount =
-                        strideElCount > 0
-                            ? static_cast<std::int32_t>(
-                                  vertexData.Data.getElementCount() ) /
-                                  strideElCount
-                            : 0;
+                    std::int32_t rowsCount = strideElCount > 0 ? static_cast<std::int32_t>( vertexData.Data.getElementCount() ) / strideElCount : 0;
 
-                    static ImGuiTableFlags flags =
-                        ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable |
-                        ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV |
-                        ImGuiTableFlags_ContextMenuInBody;
+                    static ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_ContextMenuInBody;
 
                     if( columnCount > 0 && ImGui::BeginTable( "Data", columnCount, flags ) )
                     {
-                        std::uintptr_t offset =
-                            reinterpret_cast<std::uintptr_t>( meta.DataOffset );
-                        std::uintptr_t dataVal =
-                            reinterpret_cast<std::uintptr_t>( vertexData.Data.getData() );
+                        std::uintptr_t offset = reinterpret_cast<std::uintptr_t>( meta.DataOffset );
+                        std::uintptr_t dataVal = reinterpret_cast<std::uintptr_t>( vertexData.Data.getData() );
 
                         for( std::int32_t row = 0; row < rowsCount; ++row )
                         {
                             ImGui::TableNextRow();
                             for( std::int32_t column = 0; column < columnCount; ++column )
                             {
-                                std::uintptr_t current =
-                                    dataVal + row * effectiveStrideBytes + offset +
-                                    column * dataTypSizeB;
-                                float* currentValueF =
-                                    reinterpret_cast<float*>( current );
+                                std::uintptr_t current = dataVal + row * effectiveStrideBytes + offset + column * dataTypSizeB;
+                                float* currentValueF = reinterpret_cast<float*>( current );
                                 // currentValue = firstValue + + column + ( meta.Stride /
                                 // dataTypSizeB );
                                 float someFloat1{ 1.f };
@@ -1015,12 +925,10 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList,
                                 // ImGui::Text( "%f", *currentValueF );
                                 constexpr std::size_t bufferSize{ 32u };
                                 char labelVal[bufferSize];
-                                snprintf(
-                                    labelVal, bufferSize, "val [ %d, %d ]", row, column );
-                                if( ImGui::InputFloat(
-                                        labelVal, currentValueF, 0.01f, 1.0f, "%4.4f" ) )
+                                snprintf( labelVal, bufferSize, "val [ %d, %d ]", row, column );
+                                if( ImGui::InputFloat( labelVal, currentValueF, 0.01f, 1.0f, "%4.4f" ) )
                                 {
-                                    // m_engine.getLoger()->log( "Clicked!" );
+                                    // m_engine.getLogger()->log( "Clicked!" );
                                 }
                             }
                         }
@@ -1105,8 +1013,7 @@ bool GameEngineConcrete::drawValues( glm::vec3& inOutValue, const String& inName
     sprintf( labelBuffer, "##%s-s", *inName );
 
     constexpr float epsilon{ 0.00001 };
-    if( CUL::MATH::Utils::equals( inOutValue.x, inOutValue.y, epsilon ) &&
-        CUL::MATH::Utils::equals( inOutValue.x, inOutValue.z, epsilon ) )
+    if( CUL::MATH::Utils::equals( inOutValue.x, inOutValue.y, epsilon ) && CUL::MATH::Utils::equals( inOutValue.x, inOutValue.z, epsilon ) )
     {
         float valueAsOne = inOutValue.x;
         changed = ImGui::InputFloat( labelBuffer, &valueAsOne );
@@ -1259,14 +1166,12 @@ ITextureFactory* GameEngineConcrete::getTextureFactory()
 ITexture* GameEngineConcrete::createTexture( const CUL::FS::Path& path, const bool )
 {
     // auto image = m_sdlW->getCul()->getImageLoader()->loadImage( path, rgba );
-    auto textureConcrete =
-        new TextureConcrete( getDevice(), m_sdlW->getCul()->getImageLoader(), path );
+    auto textureConcrete = new TextureConcrete( getDevice(), m_sdlW->getCul()->getImageLoader(), path );
     return textureConcrete;
 }
 
 // LOGLW::IMouseObservable
-void GameEngineConcrete::addMouseEventCallback(
-    const LOGLW::IMouseObservable::MouseCallback& callback )
+void GameEngineConcrete::addMouseEventCallback( const LOGLW::IMouseObservable::MouseCallback& callback )
 {
     m_sdlW->addMouseEventCallback( callback );
 }
@@ -1287,20 +1192,17 @@ LOGLW::MouseData& GameEngineConcrete::getMouseData()
 }
 
 // LOGLW::IKeyboardObservable
-void GameEngineConcrete::registerKeyboardEventCallback(
-    const std::function<void( const LOGLW::KeyboardState& keyboardState )>& callback )
+void GameEngineConcrete::registerKeyboardEventCallback( const std::function<void( const LOGLW::KeyboardState& keyboardState )>& callback )
 {
     m_sdlW->registerKeyboardEventCallback( callback );
 }
 
-void GameEngineConcrete::registerKeyboardEventListener(
-    LOGLW::IKeyboardObserver* observer )
+void GameEngineConcrete::registerKeyboardEventListener( LOGLW::IKeyboardObserver* observer )
 {
     m_sdlW->registerKeyboardEventListener( observer );
 }
 
-void GameEngineConcrete::unregisterKeyboardEventListener(
-    LOGLW::IKeyboardObserver* observer )
+void GameEngineConcrete::unregisterKeyboardEventListener( LOGLW::IKeyboardObserver* observer )
 {
     m_sdlW->unregisterKeyboardEventListener( observer );
 }
@@ -1310,14 +1212,12 @@ bool GameEngineConcrete::isKeyUp( const String& keyName ) const
     return m_sdlW->isKeyUp( keyName );
 }
 
-void GameEngineConcrete::registerWindowEventCallback(
-    const LOGLW::WindowCallback& callback )
+void GameEngineConcrete::registerWindowEventCallback( const LOGLW::WindowCallback& callback )
 {
     m_sdlW->registerWindowEventCallback( callback );
 }
 
-void GameEngineConcrete::registerWindowEventListener(
-    LOGLW::IWindowEventObserver* observer )
+void GameEngineConcrete::registerWindowEventListener( LOGLW::IWindowEventObserver* observer )
 {
     m_sdlW->registerWindowEventListener( observer );
 }

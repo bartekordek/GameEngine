@@ -30,12 +30,10 @@
 
 union SDL_Event;
 
-NAMESPACE_BEGIN( LOGLW )
+namespace LOGLW
+{
 class Key;
 class IKeyboardObserver;
-NAMESPACE_END( LOGLW )
-
-NAMESPACE_BEGIN( LOGLW )
 
 class Camera;
 class DebugSystemBase;
@@ -98,10 +96,7 @@ private:
     void setViewport( const Viewport& viewport, const bool instant = false ) override;
 
     Sprite* createSprite( const String& path, bool withVBO = false ) override;
-    Sprite* createSprite( unsigned* data,
-                          unsigned width,
-                          unsigned height,
-                          bool withVBO = false ) override;
+    Sprite* createSprite( unsigned* data, unsigned width, unsigned height, bool withVBO = false ) override;
 
     void removeObject( IObject* object ) override;
 
@@ -112,7 +107,7 @@ private:
     void beforeFrame( const EmptyFunctionCallback& callback ) override;
 
     IImageLoader* getImageLoader() override;
-    CUL::LOG::ILogger* getLoger() override;
+    CUL::LOG::ILogger* getLogger() override;
     IRenderDevice* getDevice() override;
     const Viewport& getViewport() const override;
     // ProjectionData& getProjectionData() override;
@@ -132,9 +127,7 @@ private:
     void prepareProjection();
     void setEyePos( const glm::vec3& pos ) override;
     void renderObjects();
-    void drawObjects( std::set<IObject*>& shownList,
-                      IObject* currentObject,
-                      const String& name );
+    void drawObjects( std::set<IObject*>& shownList, IObject* currentObject, const String& name );
     bool drawValues( glm::vec3& inOutValue, const String& inName );
     void drawSpriteData( Sprite* inSprite );
 
@@ -157,12 +150,10 @@ private:
 
     // ITextureFactory
     ITextureFactory* getTextureFactory() override;
-    ITexture* createTexture( const CUL::FS::Path& path,
-                             const bool rgba = false ) override;
+    ITexture* createTexture( const CUL::FS::Path& path, const bool rgba = false ) override;
 
     // LOGLW::IMouseObservable
-    void addMouseEventCallback(
-        const LOGLW::IMouseObservable::MouseCallback& callback ) override;
+    void addMouseEventCallback( const LOGLW::IMouseObservable::MouseCallback& callback ) override;
     void registerMouseEventListener( LOGLW::IMouseObserver* observer ) override;
     void unregisterMouseEventListener( LOGLW::IMouseObserver* observer ) override;
     LOGLW::MouseData& getMouseData() override;
@@ -237,4 +228,4 @@ private:  // Deleted
     GameEngineConcrete& operator=( GameEngineConcrete&& rhv ) = delete;
 };
 
-NAMESPACE_END( LOGLW )
+}  // namespace LOGLW

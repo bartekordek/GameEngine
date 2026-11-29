@@ -70,7 +70,7 @@ void RT_Playground::run()
         } );
     m_engine->startRenderingLoop();
 
-    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLoger() ) );
+    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLogger() ) );
 
     m_engine->runEventLoop();
 }
@@ -132,11 +132,8 @@ void RT_Playground::afterInit()
         sd.FragmentShader = "embedded_shaders/rt_basic.frag";
         sd.VertexShader = "embedded_shaders/rt_basic.vert";
         m_quad->getProgram()->createFrom( LOGLW::EExecuteType::Now, sd );
-        m_quad->getProgram()->setUniform(
-            LOGLW::EExecuteType::Now, "eyePos", m_engine->getCamera().getEye() );
-        m_quad->getProgram()->setUniform( LOGLW::EExecuteType::Now,
-                                          "lightPos",
-                                          m_bulb->getTransform()->getPositionAbsolut() );
+        m_quad->getProgram()->setUniform( LOGLW::EExecuteType::Now, "eyePos", m_engine->getCamera().getEye() );
+        m_quad->getProgram()->setUniform( LOGLW::EExecuteType::Now, "lightPos", m_bulb->getTransform()->getPositionAbsolut() );
     }
 
     if( g_createSphere )
@@ -159,8 +156,7 @@ void RT_Playground::onMouseEvent( const LOGLW::MouseData& mouseData )
 {
     if( mouseData.isButtonDown( 1 ) )
     {
-        m_engine->getLoger()->logInfo(
-            "Mouse: %d, %d", mouseData.getX(), mouseData.getY() );
+        m_engine->getLogger()->logInfo( "Mouse: %d, %d", mouseData.getX(), mouseData.getY() );
     }
     else if( mouseData.isButtonDown( 3 ) )
     {

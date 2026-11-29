@@ -60,7 +60,7 @@ void Playground::run()
 
     m_engine->startRenderingLoop();
 
-    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLoger() ) );
+    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLogger() ) );
 
     m_engine->runEventLoop();
 }
@@ -83,8 +83,7 @@ void Playground::afterInit()
     // Create the command allocator and queue objects.Then, obtain command lists from the command allocator and submit them to the command
     // queue. This example shows calling ID3D12Device::CreateCommandAllocator and ID3D12Device::GetDefaultCommandQueue. Latter doesn't exist
     // tho??
-    hr = m_device->CreateCommandAllocator( D3D12_COMMAND_LIST_TYPE_DIRECT, __uuidof( ID3D12CommandAllocator ),
-                                           (void**)&m_commandListAllocator );
+    hr = m_device->CreateCommandAllocator( D3D12_COMMAND_LIST_TYPE_DIRECT, __uuidof( ID3D12CommandAllocator ), (void**)&m_commandListAllocator );
     D3D12_COMMAND_QUEUE_DESC commandQueueDesc = {};
     commandQueueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
     hr = m_device->CreateCommandQueue( &commandQueueDesc, __uuidof( ID3D12CommandQueue ), (void**)&mCommandQueue );

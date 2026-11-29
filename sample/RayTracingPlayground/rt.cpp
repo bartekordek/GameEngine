@@ -62,7 +62,7 @@ void RT_Playground::run()
         } );
     m_engine->startRenderingLoop();
 
-    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLoger() ) );
+    m_timer.reset( CUL::TimerFactory::getChronoTimerPtr( m_engine->getLogger() ) );
 
     m_engine->runEventLoop();
 }
@@ -86,8 +86,7 @@ void RT_Playground::afterInit()
 
     m_engine->drawDebugInfo( false );
     m_engine->drawOrigin( false );
-    m_widget =
-        dynamic_cast<LOGLW::IWidgetEditable*>( m_engine->getUIService().createWidget() );
+    m_widget = dynamic_cast<LOGLW::IWidgetEditable*>( m_engine->getUIService().createWidget() );
 
     g_triangle = m_engine->createTriangle( nullptr );
     m_engine->LogicFrameDelegate.addDelegate(
@@ -131,8 +130,8 @@ void RT_Playground::calculate( float /*dt*/ )
 
                 static glm::vec3 intersectionPoint;
                 glm::vec3 intersectionNormal;
-                if( glm::intersectRaySphere( eye,     // ray origin
-                                             rayDir,  // normalized direction
+                if( glm::intersectRaySphere( eye,                   // ray origin
+                                             rayDir,                // normalized direction
                                              m_sphere.getCenter(),  // sphere center
                                              m_sphere.getRadius(),  // radius
                                              intersectionPoint,     // output hit position
@@ -172,12 +171,10 @@ void RT_Playground::onMouseEvent( const LOGLW::MouseData& mouseData )
 {
     if( mouseData.isButtonDown( 1 ) )
     {
-        m_engine->getLoger()->logInfo(
-            "Mouse: %d, %d", mouseData.getX(), mouseData.getY() );
+        m_engine->getLogger()->logInfo( "Mouse: %d, %d", mouseData.getX(), mouseData.getY() );
         static LOGLW::S_RGBA_F color{ 1.f, 0.f, 0.f, 1.f };
         m_widget->updatePixel( static_cast<std::size_t>( mouseData.getX() ),
-                               static_cast<std::size_t>( mouseData.getY() ),
-                               color );
+                               static_cast<std::size_t>( mouseData.getY() ), color );
     }
     else if( mouseData.isButtonDown( 3 ) )
     {
@@ -221,28 +218,24 @@ void RT_Playground::onKeyBoardEvent( const LOGLW::KeyboardState& key )
     if( key.at( "W" ) )
     {
         m_sphere.move( Vec3f( 0.f, 0.f, -1.0f ) );
-        m_engine->getLoger()->logInfo( "Sphere pos: %f, %f, %f",
-                                       m_sphere.getCenter().x,
-                                       m_sphere.getCenter().y,
-                                       m_sphere.getCenter().z );
+        m_engine->getLogger()->logInfo( "Sphere pos: %f, %f, %f", m_sphere.getCenter().x, m_sphere.getCenter().y,
+                                        m_sphere.getCenter().z );
     }
     else if( key.at( "S" ) )
     {
         m_sphere.move( Vec3f( 0.f, 0.f, 1.0f ) );
-        m_engine->getLoger()->logInfo( "Sphere pos: %f, %f, %f",
-                                       m_sphere.getCenter().x,
-                                       m_sphere.getCenter().y,
-                                       m_sphere.getCenter().z );
+        m_engine->getLogger()->logInfo( "Sphere pos: %f, %f, %f", m_sphere.getCenter().x, m_sphere.getCenter().y,
+                                        m_sphere.getCenter().z );
     }
     else if( key.at( "U" ) )
     {
         m_sphere.resize( 2.f );
-        m_engine->getLoger()->logInfo( "Sphere radius: %f", m_sphere.getRadius() );
+        m_engine->getLogger()->logInfo( "Sphere radius: %f", m_sphere.getRadius() );
     }
     else if( key.at( "J" ) )
     {
         m_sphere.resize( 0.5f );
-        m_engine->getLoger()->logInfo( "Sphere radius: %f", m_sphere.getRadius() );
+        m_engine->getLogger()->logInfo( "Sphere radius: %f", m_sphere.getRadius() );
     }
 }
 
