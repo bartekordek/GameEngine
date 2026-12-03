@@ -2,26 +2,29 @@
 #include "CUL/Profiling/Profiler.hpp"
 #include "CUL/STL_IMPORTS/STD_thread.hpp"
 
-using namespace LOGLW;
+namespace LOGLW
+{
+static constexpr float g_e106{ 1000000.f };
+static constexpr float g_e109{ 1000000000.f };
 
 FrameTimeManager::FrameTimeManager()
 {
-    m_samples.setCapacity( 32u );
+    m_samplesNs.setCapacity( 32u );
 }
 
 void FrameTimeManager::setFrameLengthMs( float inFrameLengthMs )
 {
-    m_targetFrameTimeNs = inFrameLengthMs / 1000000.f;
+    m_targetFrameTimeNs = inFrameLengthMs * g_e106;
 }
 
 void FrameTimeManager::setTargetFPS( float inTargetFPS )
 {
-    m_targetFrameTimeNs = 1000000000.f / inTargetFPS;
+    m_targetFrameTimeNs = g_e109 / inTargetFPS;
 }
 
 void FrameTimeManager::setSamplesCount( std::size_t inSamplesCount )
 {
-    m_samples.setCapacity( inSamplesCount );
+    m_samplesNs.setCapacity( inSamplesCount );
 }
 
 float FrameTimeManager::getTargetFrameTimeNS() const
@@ -31,30 +34,28 @@ float FrameTimeManager::getTargetFrameTimeNS() const
 
 float FrameTimeManager::getTargetFrameTimeMS() const
 {
-    return m_targetFrameTimeNs / 1000.f;
+    return m_targetFrameTimeNs / g_e106;
 }
 
-float FrameTimeManager::geAvgFrameTimeNS() const
+float FrameTimeManager::getAvgFrameTimeNS() const
 {
-    return m_samples.getAverage();
+    return m_samplesNs.getAverage();
 }
 
-float FrameTimeManager::geAvgFrameTimeMS() const
+float FrameTimeManager::getAvgFrameTimeMS() const
 {
-    return m_samples.getAverage() / 1000.f;
+    return m_samplesNs.getAverage() / g_e106;
 }
-
-constexpr float nsInS = 1000000000.f;
 
 float FrameTimeManager::getAvgFPS() const
 {
-    const float averageSaFrameTime = m_samples.getAverage();
-    return nsInS / averageSaFrameTime;
+    const float averageSaFrameTimeNs = m_samplesNs.getAverage();
+    return g_e109 / averageSaFrameTimeNs;
 }
 
 float FrameTimeManager::getTargetFPS() const
 {
-    return 1.f / m_targetFrameTimeNs;
+    return g_e109 / m_targetFrameTimeNs;
 }
 
 void FrameTimeManager::startFrame()
@@ -68,18 +69,18 @@ void FrameTimeManager::endFrame()
 
     m_frameEnd = m_clock.now();
     const auto difference = m_frameEnd - m_frameStart;
-    m_lastFrameTimeNs =
-        std::chrono::duration_cast<std::chrono::nanoseconds>( difference ).count();
-    static float differenceNs = m_targetFrameTimeNs - m_lastFrameTimeNs;
+    m_lastFrameTimeNs = std::chrono::duration_cast<std::chrono::nanoseconds>( difference ).count();
+    const float differenceNs = m_targetFrameTimeNs - m_lastFrameTimeNs;
     if( differenceNs > 0 )
     {
-        std::this_thread::sleep_for(
-            std::chrono::nanoseconds( static_cast<std::uint64_t>( differenceNs ) ) );
+        std::this_thread::sleep_for( std::chrono::nanoseconds( static_cast<std::uint64_t>( differenceNs ) ) );
     }
-    static float frameTime = m_lastFrameTimeNs + differenceNs;
-    m_samples.add( frameTime );
+    const float frameTime = differenceNs > 0.f ? m_lastFrameTimeNs + differenceNs : m_lastFrameTimeNs;
+    m_samplesNs.add( frameTime );
 }
 
 FrameTimeManager::~FrameTimeManager()
 {
 }
+
+}  // namespace LOGLW
