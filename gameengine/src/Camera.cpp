@@ -276,6 +276,17 @@ void Camera::toggleProjectionChanged( bool hasChanged )
     m_projectionDataChanged = hasChanged;
 }
 
+Pos Camera::screenPixelToNormalizedCoordinates( std::uint32_t x, std::uint32_t y ) const
+{
+    Pos result;
+
+    const float aspect = float( m_size.w ) / float( m_size.h );
+    result.x = ( ( x + 0.5f ) / m_size.w * 2.f - 1.f ) * aspect;
+    result.y = 1.f - ( y + 0.5f ) / m_size.h * 2.f;
+
+    return result;
+}
+
 ProjectionType Camera::getProjectionType() const
 {
     return m_projectionType;

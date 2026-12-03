@@ -34,7 +34,7 @@ enum class Type : short;
 }  // namespace LOGLW
 
 using Vec3f = glm::vec3;
-
+using Color = glm::vec4;
 
 
 class Sphere
@@ -64,11 +64,23 @@ public:
         return m_radius;
     }
 
+    const Color& getColor() const
+    {
+        return m_color;
+    }
+
+    void setColor( const Color& inColor )
+    {
+        m_color = inColor;
+    }
+
+
 protected:
 private:
     Vec3f m_center;
     float m_radius;
     std::size_t m_pointsCount;
+    Color m_color;
 };
 
 Vec3f cast_ray( const Vec3f& orig, const Vec3f& dir, const Sphere& sphere );
@@ -101,6 +113,8 @@ private:
     Sphere m_sphere;
 
     glm::vec3 g_eyePos;
+    glm::vec3 m_lightSource;
+    glm::vec4 m_lightColor;
 
     std::unique_ptr<CUL::ITimer> m_timer;
 

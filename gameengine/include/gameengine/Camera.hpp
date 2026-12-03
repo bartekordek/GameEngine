@@ -16,6 +16,13 @@ struct WindowSize
     int h = 0;
 };
 
+
+struct Pos
+{
+    float x{ 0.f };
+    float y{ 0.f };
+};
+
 class ProjectionData;
 
 enum class ProjectionType : char
@@ -100,6 +107,7 @@ public:
     GAME_ENGINE_API bool getDepthTestIsEnabled() const;
     GAME_ENGINE_API bool getProjectionChanged() const;
     GAME_ENGINE_API void toggleProjectionChanged( bool hasChanged );
+    GAME_ENGINE_API Pos screenPixelToNormalizedCoordinates( std::uint32_t x, std::uint32_t y ) const;
 
     GAME_ENGINE_API ~Camera();
 
