@@ -42,4 +42,14 @@ jobs:
       - name: Build Projects
         # Build your program with the given configuration
         working-directory: ${{github.workspace}}
-        run: cmake --build ${{env.BUILD_DIR}} --config ${{env.BUILD_TYPE}} --target playgroundApp_dynamic snake_dynamic playgroundApp_static snake_static
+        run: cmake --build ${{env.BUILD_DIR}} --config ${{env.BUILD_TYPE}} --target playgroundApp_dynamic snake_dynamic playgroundApp_static snake_static gameengineTests_dynamic gameengineTests_static
+
+      - name: Run gameengineTests_dynamic
+        shell: cmd
+        working-directory: ${{github.workspace}}/runDir
+        run: ..\${{env.BUILD_DIR}}\${{env.BUILD_TYPE}}\gameengineTests_dynamic.exe
+
+      - name: Run gameengineTests_static
+        shell: cmd
+        working-directory: ${{github.workspace}}/runDir
+        run: ..\${{env.BUILD_DIR}}\${{env.BUILD_TYPE}}\gameengineTests_static.exe
