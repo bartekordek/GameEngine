@@ -475,7 +475,8 @@ void GameEngineConcrete::renderInfo()
     if( getDrawDebugInfo() )
     {
         String name = "INFO LOG";
-        ImGui::Begin( *name, nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar );
+        ImGui::Begin( *name, nullptr,
+                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar );
         ImGui::SetWindowPos( { 0, 0 } );
 
         const auto& winSize = m_activeWindow->getSize();
@@ -502,7 +503,8 @@ void GameEngineConcrete::renderInfo()
             res = ImGui::Checkbox( "Projection is Perspective", &isPerspective );
             if( res )
             {
-                getCamera().setProjectionType( isPerspective ? LOGLW::ProjectionType::PERSPECTIVE : LOGLW::ProjectionType::ORTO );
+                getCamera().setProjectionType( isPerspective ? LOGLW::ProjectionType::PERSPECTIVE
+                                                             : LOGLW::ProjectionType::ORTO );
                 getCamera().toggleProjectionChanged( true );
             }
         }
@@ -612,7 +614,7 @@ void GameEngineConcrete::renderInfo()
         ImGui::Text( "FPS (Imgui): %4.2f", ImGui::GetIO().Framerate );
         ImGui::Text( "FrameTime: %4.2f ms", 1000.f / ImGui::GetIO().Framerate );
 
-        ImGui::Text( "Average frame ms: %f", m_renderFrameTimeManager->geAvgFrameTimeMS() );
+        ImGui::Text( "Average frame ns: %f", m_renderFrameTimeManager->getAvgFrameTimeNS() );
         ImGui::Text( "Target frame ms: %f", m_renderFrameTimeManager->getTargetFrameTimeMS() );
         ImGui::Text( "Average FPS: %f", m_renderFrameTimeManager->getAvgFPS() );
 
@@ -713,7 +715,8 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* cu
                     for( const String& uniformName : uniformNames )
                     {
                         const auto& uniformVal = shaderProgram->getUniformValue( uniformName );
-                        ImGui::Text( "ID: %d, Name: %s, Type: %s", uniformVal.Id, *uniformVal.Name, *uniformVal.TypeName );
+                        ImGui::Text( "ID: %d, Name: %s, Type: %s", uniformVal.Id, *uniformVal.Name,
+                                     *uniformVal.TypeName );
                         if( uniformVal.Type == LOGLW::DataType::FLOAT )
                         {
                             ImGui::SameLine();
@@ -723,7 +726,8 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* cu
                         {
                             glm::vec3 value = std::get<glm::vec3>( uniformVal.Value );
 
-                            auto ManagerValue = [&fString, shaderProgram]( float& inOutValue, const String& uniformName )
+                            auto ManagerValue =
+                                [&fString, shaderProgram]( float& inOutValue, const String& uniformName )
                             {
                                 bool changed{ false };
 
@@ -765,7 +769,8 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* cu
                         {
                             glm::vec4 value = std::get<glm::vec4>( uniformVal.Value );
 
-                            auto ManagerValue = [&fString, shaderProgram]( float& inOutValue, const String& uniformName )
+                            auto ManagerValue =
+                                [&fString, shaderProgram]( float& inOutValue, const String& uniformName )
                             {
                                 bool changed{ false };
 
@@ -811,7 +816,9 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* cu
                             char tableName[bufferSize];
                             snprintf( tableName, bufferSize, "## %s - %s", *shaderProgram->getName(), *uniformName );
 
-                            static ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_ContextMenuInBody;
+                            static ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchSame |
+                                                           ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersOuter |
+                                                           ImGuiTableFlags_BordersV | ImGuiTableFlags_ContextMenuInBody;
                             if( ImGui::BeginTable( tableName, 4, flags ) )
                             {
                                 for( std::int32_t row = 0; row < 4; ++row )
@@ -834,7 +841,8 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* cu
                                             if( fString.isFloat() )
                                             {
                                                 f0 = fString.toFloat();
-                                                shaderProgram->setUniform( EExecuteType::Now, uniformName, currentValue );
+                                                shaderProgram->setUniform( EExecuteType::Now, uniformName,
+                                                                           currentValue );
                                             }
                                         }
                                         ImGui::PopItemWidth();
@@ -872,9 +880,11 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* cu
 
                 if( ImGui::TreeNode( attNameStr ) )
                 {
-                    const std::int32_t dataTypSizeB = static_cast<std::int32_t>( LOGLW::BasicTypes::getSize( meta.Type ) );
+                    const std::int32_t dataTypSizeB =
+                        static_cast<std::int32_t>( LOGLW::BasicTypes::getSize( meta.Type ) );
                     // OpenGL: stride 0 means tightly packed (Size * sizeof(Type)).
-                    const std::int32_t effectiveStrideBytes = meta.StrideBytes != 0 ? meta.StrideBytes : meta.Size * dataTypSizeB;
+                    const std::int32_t effectiveStrideBytes =
+                        meta.StrideBytes != 0 ? meta.StrideBytes : meta.Size * dataTypSizeB;
                     const std::int32_t strideElCount = dataTypSizeB > 0 ? effectiveStrideBytes / dataTypSizeB : 0;
 
                     constexpr std::size_t textSize{ 16u };
@@ -890,12 +900,18 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* cu
                     const char* typeName = LOGLW::BasicTypes::toChar( meta.Type );
                     ImGui::Text( "Data type: %s", typeName );
                     ImGui::Text( "Normalized: %s", meta.Normalized ? "true" : "false" );
-                    ImGui::Text( "Stride: %d (%d * %s)", meta.StrideBytes, strideElCount, LOGLW::BasicTypes::toChar( meta.Type ) );
+                    ImGui::Text( "Stride: %d (%d * %s)", meta.StrideBytes, strideElCount,
+                                 LOGLW::BasicTypes::toChar( meta.Type ) );
 
                     std::int32_t columnCount = meta.Size;
-                    std::int32_t rowsCount = strideElCount > 0 ? static_cast<std::int32_t>( vertexData.Data.getElementCount() ) / strideElCount : 0;
+                    std::int32_t rowsCount =
+                        strideElCount > 0
+                            ? static_cast<std::int32_t>( vertexData.Data.getElementCount() ) / strideElCount
+                            : 0;
 
-                    static ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_ContextMenuInBody;
+                    static ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_Resizable |
+                                                   ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV |
+                                                   ImGuiTableFlags_ContextMenuInBody;
 
                     if( columnCount > 0 && ImGui::BeginTable( "Data", columnCount, flags ) )
                     {
@@ -907,7 +923,8 @@ void GameEngineConcrete::drawObjects( std::set<IObject*>& shownList, IObject* cu
                             ImGui::TableNextRow();
                             for( std::int32_t column = 0; column < columnCount; ++column )
                             {
-                                std::uintptr_t current = dataVal + row * effectiveStrideBytes + offset + column * dataTypSizeB;
+                                std::uintptr_t current =
+                                    dataVal + row * effectiveStrideBytes + offset + column * dataTypSizeB;
                                 float* currentValueF = reinterpret_cast<float*>( current );
                                 // currentValue = firstValue + + column + ( meta.Stride /
                                 // dataTypSizeB );
@@ -1013,7 +1030,8 @@ bool GameEngineConcrete::drawValues( glm::vec3& inOutValue, const String& inName
     sprintf( labelBuffer, "##%s-s", *inName );
 
     constexpr float epsilon{ 0.00001 };
-    if( CUL::MATH::Utils::equals( inOutValue.x, inOutValue.y, epsilon ) && CUL::MATH::Utils::equals( inOutValue.x, inOutValue.z, epsilon ) )
+    if( CUL::MATH::Utils::equals( inOutValue.x, inOutValue.y, epsilon ) &&
+        CUL::MATH::Utils::equals( inOutValue.x, inOutValue.z, epsilon ) )
     {
         float valueAsOne = inOutValue.x;
         changed = ImGui::InputFloat( labelBuffer, &valueAsOne );
@@ -1192,7 +1210,8 @@ LOGLW::MouseData& GameEngineConcrete::getMouseData()
 }
 
 // LOGLW::IKeyboardObservable
-void GameEngineConcrete::registerKeyboardEventCallback( const std::function<void( const LOGLW::KeyboardState& keyboardState )>& callback )
+void GameEngineConcrete::registerKeyboardEventCallback(
+    const std::function<void( const LOGLW::KeyboardState& keyboardState )>& callback )
 {
     m_sdlW->registerKeyboardEventCallback( callback );
 }
