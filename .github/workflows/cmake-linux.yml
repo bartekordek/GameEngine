@@ -61,8 +61,8 @@ jobs:
 
     - name: Run gameengineTests_dynamic
       working-directory: ${{github.workspace}}/runDir
-      run: ../${{env.BUILD_DIR}}/gameengineTests_dynamic.bin
+      run: ${{github.workspace}}//${{env.BUILD_DIR}}/gameengineTests_dynamic.bin
 
     - name: Run gameengineTests_static
       working-directory: ${{github.workspace}}/runDir
-      run: ../${{env.BUILD_DIR}}/gameengineTests_static.bin
+      run: ${{github.workspace}}//${{env.BUILD_DIR}}/gameengineTests_static.bin
