@@ -47,9 +47,9 @@ jobs:
       - name: Run gameengineTests_dynamic
         shell: cmd
         working-directory: ${{github.workspace}}/runDir
-        run: ${{github.workspace}}\${{env.BUILD_TYPE}}\gameengineTests_dynamic.exe
+        run: ${{github.workspace}}\Build_Win64\\${{env.BUILD_TYPE}}\gameengineTests_dynamic.exe
 
       - name: Run gameengineTests_static
         shell: cmd
         working-directory: ${{github.workspace}}/runDir
-        run: ${{github.workspace}}\${{env.BUILD_TYPE}}\gameengineTests_static.exe
+        run: ${{github.workspace}}\Build_Win64\\${{env.BUILD_TYPE}}\gameengineTests_static.exe
