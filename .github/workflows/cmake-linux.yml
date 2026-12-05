@@ -59,10 +59,6 @@ jobs:
       working-directory: ${{github.workspace}}
       run: cmake --build ${BUILD_DIR} --config ${BUILD_TYPE} --target playgroundApp_dynamic snake_dynamic playgroundApp_static snake_static gameengineTests_dynamic gameengineTests_static -j18
 
-    - name: Run gameengineTests_dynamic
-      working-directory: ${{github.workspace}}/runDir
-      run: ${{github.workspace}}//${{env.BUILD_DIR}}/gameengineTests_dynamic.bin
-
-    - name: Run gameengineTests_static
-      working-directory: ${{github.workspace}}/runDir
-      run: ${{github.workspace}}//${{env.BUILD_DIR}}/gameengineTests_static.bin
+    - name: Test
+      working-directory: ${{github.workspace}}/${{env.BUILD_DIR}}
+      run: ctest -C ${{env.BUILD_TYPE}} --output-on-failure --tests-regex gameengineTests

@@ -92,3 +92,14 @@ if (MSVC)
     set_target_properties( ${EXEC_DYNAMIC} PROPERTIES VS_DEBUGGER_COMMAND_ARGUMENTS  "--gtest_break_on_failure" )
     set_target_properties( ${EXEC_STATIC} PROPERTIES VS_DEBUGGER_COMMAND_ARGUMENTS  "--gtest_break_on_failure" )
 endif()
+
+add_test(
+    NAME ${EXEC_DYNAMIC}
+    COMMAND ${EXEC_DYNAMIC}
+    WORKING_DIRECTORY ${OGLW_TESTS_RUN_DIR}
+)
+add_test(
+    NAME ${EXEC_STATIC}
+    COMMAND ${EXEC_STATIC}
+    WORKING_DIRECTORY ${OGLW_TESTS_RUN_DIR}
+)

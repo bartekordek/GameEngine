@@ -92,6 +92,8 @@ ge_silence_warnings_for_deps_dir( ${OGLW_DEPS_ROOT} )
 option(RENDER_OPENGL_CORE "Enable Opengl" ON)
 
 add_subdirectory(gameengine)
+
+enable_testing()
 add_subdirectory(gameengineTests)
 
 if(MSVC)
