@@ -72,10 +72,6 @@ find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(freeglut REQUIRED)
 
-
-set(GLM_INCLUDE_DIR $ENV{GLM_INCLUDE_DIR})
-set(GLM_INCLUDE_DIRS $ENV{GLM_INCLUDE_DIRS})
-
 set(GLEW_HOME ${CMAKE_CURRENT_SOURCE_DIR}/deps/glew-2.1.0)
 set(ENV{GLEW_HOME} ${GLEW_HOME})
 set(GLEW_INCLUDE_DIR ${GLEW_HOME}/include )

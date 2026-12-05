@@ -11,7 +11,6 @@ set(CMAKE_CXX_STANDARD 20)
 cmake_policy(SET CMP0069 NEW)
 
 include_directories( SYSTEM ${GLEW_INCLUDE_DIR} )
-include_directories( SYSTEM ${GLM_INCLUDE_DIR} )
 include_directories( SYSTEM ${OGLW_DEPS_ROOT}/CUL/libcul/inc )
 include_directories( SYSTEM ${OGLW_DEPS_ROOT}/SDL/include )
 include_directories( SYSTEM $ENV{freeglut_INCLUDE_DIR} )
