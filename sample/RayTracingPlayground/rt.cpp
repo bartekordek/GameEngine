@@ -26,6 +26,7 @@ LOGLW::Triangle* g_triangle{ nullptr };
 
 RT_Playground::RT_Playground( const LOGLW::WinData& inWinData ) : m_winData( inWinData )
 {
+    m_scene.init( inWinData.WindowRes.W, inWinData.WindowRes.H);
 }
 
 void RT_Playground::run()
@@ -74,6 +75,7 @@ void RT_Playground::afterInit()
     m_mainWindow = m_engine->getMainWindow();
     m_mainWindow->setBackgroundColor( LOGLW::ColorS( 1.0f, 0.0f, 0.0f, 1.0f ) );
     const auto& winSize = m_mainWindow->getSize();
+    m_scene.init( static_cast<std::uint32_t>( winSize.W ), static_cast<std::uint32_t>( winSize.H ) );
 
     m_camera = &m_engine->getCamera();
 
@@ -97,13 +99,13 @@ void RT_Playground::afterInit()
     auto fb = m_engine->getFrameBuffer();
     fb->setSize( m_mainWindow->getSize().W, m_mainWindow->getSize().H );
 
-    m_lightSource.x = 10.f;
-    m_lightSource.y = 0.f;
-    m_lightSource.z = -1.f;
-    m_lightColor.r = 1.f;
-    m_lightColor.g = 1.f;
-    m_lightColor.b = 0.f;
-    m_lightColor.a = 0.f;
+    m_scene.LightSource.x = 10.f;
+    m_scene.LightSource.y = 0.f;
+    m_scene.LightSource.z = -1.f;
+    m_scene.LightColor.r = 1.f;
+    m_scene.LightColor.g = 1.f;
+    m_scene.LightColor.b = 0.f;
+    m_scene.LightColor.a = 0.f;
 
     m_sphere.setColor( { 0.f, 1.f, 0.f, 1.f } );
 }
@@ -118,72 +120,30 @@ void RT_Playground::calculate( float /*dt*/ )
 
     static LOGLW::S_RGBA_F pix{ 0.f, 0.f, 0.f, 1.f };
     static glm::vec3 eye{ 0.f, 0.f, 4.f };
-    static glm::vec4 ambient{ 0.05f, 0.05f, 0.05f, 1.f };
+    m_scene.Ambient = { 0.05f, 0.05f, 0.05f, 1.f };
     glm::vec4 background{ 0.2f, 0.7f, 0.8f, 1.f };
 
-    for( size_t yPx = 0; yPx < height; ++yPx )
+    m_scene.Eye = m_camera->getEye();
+    calculateRays();
+    m_scene.intersect( m_sphere );
+    m_scene.calculateShader(m_widget, m_sphere);
+
+
+   m_time += 0.01f;
+}
+
+void RT_Playground::calculateRays()
+{
+    for( std::uint32_t yPx = 0; yPx < m_scene.Height; ++yPx )
     {
-        ProfilerScope( "RT_Playground_calculate_h" );
-        for( size_t xPx = 0; xPx < width; ++xPx )
+        for( std::uint32_t xPx = 0; xPx < m_scene.Width; ++xPx )
         {
-            const auto worldSpacePos = m_engine->getCamera().screenPixelToNormalizedCoordinates( xPx, yPx );
-            const float ndcX = worldSpacePos.x;
-            const float ndcY = worldSpacePos.y;
-
-            const glm::vec3 pointOnScreen = glm::vec3( ndcX, ndcY, screenZ );
-            const glm::vec3 rayDir = glm::normalize( pointOnScreen - eye );
-
-            glm::vec3 intersectionPoint;
-            glm::vec3 intersectionNormal;
-
-            ProfilerScope( "RT_Playground_calculate_w" );
-
-            const bool primaryHit = glm::intersectRaySphere( eye, rayDir, m_sphere.getCenter(), m_sphere.getRadius(),
-                                                             intersectionPoint, intersectionNormal );
-            if( !primaryHit )
-            {
-                pix.Red = background.r;
-                pix.Green = background.g;
-                pix.Blue = background.b;
-                pix.Alpha = background.a;
-                m_widget->updatePixel( xPx, yPx, pix );
-                continue;
-            }
-
-            intersectionNormal = glm::normalize( intersectionNormal );
-            const glm::vec3 toLight = m_lightSource - intersectionPoint;
-            const float distance = glm::length( toLight );
-            const glm::vec3 toLightVersor = toLight / distance;
-            constexpr float eps = 1e-4f;
-            const glm::vec3 shadowOrigin = intersectionPoint + intersectionNormal * eps;
-            glm::vec3 shadowHit{};
-            glm::vec3 shadowN{};
-            bool hitSomething = glm::intersectRaySphere( shadowOrigin, toLightVersor, m_sphere.getCenter(),
-                                                         m_sphere.getRadius(), shadowHit, shadowN );
-            float shadowT = hitSomething ? glm::length( shadowHit - shadowOrigin ) : distance + 1.f;
-            bool blocked = hitSomething && ( shadowT < distance );
-            bool lightVisible = !blocked;
-
-            // bool facesLight = glm::dot( intersectionNormal, toLightVersor ) > 0.f;
-            // bool sequenceHappens = primaryHit && lightVisible && facesLight;
-
-            glm::vec4 color = ambient * m_sphere.getColor();  // base (also used in shadow)
-            if( lightVisible )
-            {
-                float ndotl = glm::max( 0.f, glm::dot( intersectionNormal, toLightVersor ) );
-                color += m_sphere.getColor() * m_lightColor * ndotl;
-            }
-            // optional clamp
-            color = glm::clamp( color, 0.f, 1.f );
-
-            pix.Red = color.r;
-            pix.Green = color.g;
-            pix.Blue = color.b;
-            pix.Alpha = 1.f;
-            m_widget->updatePixel( xPx, yPx, pix );
+            const auto worldSpacePos = m_camera->screenPixelToNormalizedCoordinates( xPx, yPx );
+            const glm::vec3 pointOnScreen( worldSpacePos.x, worldSpacePos.y, m_scene.ScreenZ );
+            const std::size_t i = static_cast<std::size_t>( yPx ) * m_scene.Width + xPx;
+            m_scene.RayOrigins[i] = m_scene.Eye;
+            m_scene.RayDirections[i] = glm::normalize( pointOnScreen - m_scene.Eye );
         }
-
-        m_time += 0.01f;
     }
 }
 
@@ -262,12 +222,12 @@ void RT_Playground::onKeyBoardEvent( const LOGLW::KeyboardState& key )
 
     if( key.at( "Up" ) )
     {
-        m_lightSource.z += 1.f;
+        m_scene.LightSource.z += 1.f;
     }
 
     if( key.at( "Down" ) )
     {
-        m_lightSource.z += -1.f;
+        m_scene.LightSource.z += -1.f;
     }
 
     if( key.at( "Left" ) )

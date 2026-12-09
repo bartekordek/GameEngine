@@ -20,6 +20,9 @@ public:
 
     void updatePixel( std::size_t x, std::size_t y, const S_RGBA_I& color ) override;
     void updatePixel( std::size_t x, std::size_t y, const S_RGBA_F& color ) override;
+    void updatePixel( std::size_t x, std::size_t y, const glm::vec4& color ) override;
+    void updatePixelRaw( std::uint32_t index, const glm::vec4& color ) override;
+    void updatePixelRaw( std::uint32_t index, const S_RGBA_I& color ) override;
 
     ~CWidgetTexture();
 

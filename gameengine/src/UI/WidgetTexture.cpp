@@ -131,6 +131,11 @@ void CWidgetTexture::updatePixel( std::size_t x, std::size_t y, const S_RGBA_F& 
     updatePixel( x, y, convertToRGBAI( color ) );
 }
 
+void CWidgetTexture::updatePixel( std::size_t x, std::size_t y, const glm::vec4& color )
+{
+    updatePixel( x, y, S_RGBA_I{ color } );
+}
+
 void CWidgetTexture::updatePixel( std::size_t x, std::size_t y, const S_RGBA_I& color )
 {
     const auto winSize = getEngine().getMainWindow()->getSize();
@@ -139,6 +144,18 @@ void CWidgetTexture::updatePixel( std::size_t x, std::size_t y, const S_RGBA_I& 
         return;
     }
     const auto index = y * static_cast<std::size_t>( winSize.W ) + x;
+    m_pixelData[index] = color;
+    m_updateData = true;
+}
+
+void CWidgetTexture::updatePixelRaw( std::uint32_t index, const glm::vec4& color )
+{
+    m_pixelData[index] = S_RGBA_I(color);
+    m_updateData = true;
+}
+
+void CWidgetTexture::updatePixelRaw( std::uint32_t index, const S_RGBA_I& color )
+{
     m_pixelData[index] = color;
     m_updateData = true;
 }

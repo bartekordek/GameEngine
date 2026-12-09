@@ -3,6 +3,7 @@
 #include "gameengine/Input/IKeyboardObserver.hpp"
 #include "gameengine/Input/IMouseObserver.hpp"
 #include "gameengine/Windowing/WinData.hpp"
+#include "Scene.hpp"
 
 #include "CUL/ITimer.hpp"
 #include "CUL/Math/Angle.hpp"
@@ -105,6 +106,7 @@ private:
     void onKeyBoardEvent( const LOGLW::KeyboardState& key );
     void onWindowEvent( const LOGLW::WindowEvent::Type type );
     void calculate( float dt );
+    void calculateRays();
 
     LOGLW::IGameEngine* m_engine = nullptr;
     LOGLW::IWindow* m_mainWindow = nullptr;
@@ -113,12 +115,12 @@ private:
     Sphere m_sphere;
 
     glm::vec3 g_eyePos;
-    glm::vec3 m_lightSource;
-    glm::vec4 m_lightColor;
 
     std::unique_ptr<CUL::ITimer> m_timer;
 
     float m_time = 0.f;
     LOGLW::WinData m_winData;
     LOGLW::IWidgetEditable* m_widget{ nullptr };
+
+    SScene m_scene;
 };
