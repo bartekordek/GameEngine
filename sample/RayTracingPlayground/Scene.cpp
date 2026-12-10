@@ -39,10 +39,9 @@ void SScene::calculateShader( LOGLW::IWidgetEditable* inWidget, const Sphere& in
                 continue;
             }
 
-            const glm::vec3 intersectionPoint = HitPositions[i];
             const glm::vec3 intersectionNormal = glm::normalize( HitNormals[i] );
 
-            const glm::vec3 toLightVersor = glm::normalize( LightSource - intersectionPoint );
+            const glm::vec3 toLightVersor = glm::normalize( LightSource - HitPositions[i] );
 
             // One convex sphere cannot cast a shadow on itself from an external light.
             // Skip the self-shadow ray; it only caused shadow acne (concentric speckles).
